@@ -303,7 +303,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.xr.picoxr": {
-      "version": "file:C:/Users/41145/Downloads/PICO Unity Integration SDK-3.3.0-20250917",
+      "version": "file:C:/Users/41145/Downloads/PICO Unity Integration SDK-3.3.2-20251111",
       "depth": 0,
       "source": "local",
       "dependencies": {
