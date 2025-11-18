@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 0
+    path: Assets/Scenes/SampleScene.unity
+    guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 0
+    path: Assets/Samples/XR Interaction Toolkit/3.2.1/Hands Interaction Demo/HandsDemoScene.unity
+    guid: 3ff35cecbcc52cc42945cf531638a60a
+  - enabled: 1
+    path: Assets/Scenes/HandsDemoScene_2.unity
+    guid: d8ececc99b7314240a0dbbb17df17da2
+  - enabled: 0
+    path: Assets/Scenes/HandGrabDemo.unity
+    guid: ceb5c77c54f2da445994cf4c6dc12d03
+  m_configObjects:
+    Unity.XR.PICO.LivePreview.Settings: {fileID: 11400000, guid: d871b9985805d3849821394f01522968, type: 2}
+    Unity.XR.PXR.Settings: {fileID: 11400000, guid: fac65b820375d164695fd0baa9a33a0e, type: 2}
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 7e098a0a3c27dcd409099d0e49662d8e, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: ddc75c88580925a499376ef74332b619, type: 2}
+  m_UseUCBPForAssetBundles: 0
