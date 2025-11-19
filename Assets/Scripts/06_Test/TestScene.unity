@@ -452,6 +452,7 @@ GameObject:
   m_Component:
   - component: {fileID: 395273329}
   - component: {fileID: 395273330}
+  - component: {fileID: 395273331}
   m_Layer: 5
   m_Name: Slider
   m_TagString: Untagged
@@ -532,6 +533,19 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &395273331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 395273328}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 286e1a12b7374a24bb0eb74fcd1002f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SmartSlider
+  sliderEventChannel: {fileID: 11400000, guid: 2da8bdabbfd813249925308095d8dabd, type: 2}
 --- !u!1 &639333252
 GameObject:
   m_ObjectHideFlags: 0
@@ -860,6 +874,7 @@ GameObject:
   - component: {fileID: 902131849}
   - component: {fileID: 902131848}
   - component: {fileID: 902131847}
+  - component: {fileID: 902131850}
   m_Layer: 0
   m_Name: SpotLight
   m_TagString: Untagged
@@ -976,6 +991,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!114 &902131850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 902131846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf8647a092f9e3147b7f6c2d637675dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MyLight
+  sliderEventChannel: {fileID: 11400000, guid: 2da8bdabbfd813249925308095d8dabd, type: 2}
 --- !u!1 &922486904
 GameObject:
   m_ObjectHideFlags: 0
