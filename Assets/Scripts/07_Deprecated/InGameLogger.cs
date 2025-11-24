@@ -1,37 +1,47 @@
 using UnityEngine;
-using UnityEngine.UI; // Èç¹ûÄãÓÃµÄÊÇ±ê×¼UI Text
-using TMPro; // Èç¹ûÄãÓÃµÄÊÇTextMeshPro£¬ÇëÈ¡ÏûÕâĞĞ×¢ÊÍ
+using UnityEngine.UI; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ãµï¿½ï¿½Ç±ï¿½×¼UI Text
+using TMPro; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½TextMeshProï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×¢ï¿½ï¿½
 
 public class InGameLogger : MonoBehaviour
 {
-    // ÔÚInspectorÖĞ°ÑÄãµÄUI Text×é¼şÍÏµ½ÕâÀï
+    // ï¿½ï¿½Inspectorï¿½Ğ°ï¿½ï¿½ï¿½ï¿½UI Textï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½ï¿½ï¿½
     // public Text logText;
-    public TextMeshProUGUI logText; // Èç¹ûÓÃTextMeshPro£¬ÇëÓÃÕâĞĞ´úÌæÉÏÃæÄÇĞĞ
+    public TextMeshProUGUI logText; // ï¿½ï¿½ï¿½ï¿½ï¿½TextMeshProï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ğ´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
     private string _logContent = "";
-    private const int MaxLogLines = 25; // ×î¶àÏÔÊ¾µÄÈÕÖ¾ĞĞÊı
+    private const int MaxLogLines = 25; // ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½ï¿½ï¿½ï¿½
     private System.Collections.Generic.Queue<string> _logQueue = new System.Collections.Generic.Queue<string>();
 
     void OnEnable()
     {
-        // ×¢²áÈÕÖ¾ÏûÏ¢½ÓÊÕÊÂ¼ş
+        // ×¢ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½Â¼ï¿½
         Application.logMessageReceived += HandleLog;
     }
 
     void OnDisable()
     {
-        // È¡Ïû×¢²á£¬·ÀÖ¹ÄÚ´æĞ¹Â©
+        // È¡ï¿½ï¿½×¢ï¿½á£¬ï¿½ï¿½Ö¹ï¿½Ú´ï¿½Ğ¹Â©
         Application.logMessageReceived -= HandleLog;
     }
 
     private void HandleLog(string logString, string stackTrace, LogType type)
     {
-        // ¸ù¾İÈÕÖ¾ÀàĞÍÌí¼ÓÑÕÉ«
+        // æ ¹æ®æ—¥å¿—ç±»å‹æ·»åŠ é¢œè‰²
         switch (type)
         {
             case LogType.Error:
             case LogType.Exception:
-                logString = $"<color=red>{logString}</color>";
+                // æ˜¾ç¤ºé”™è¯¯ä¿¡æ¯å’Œå †æ ˆè·Ÿè¸ªçš„ç¬¬ä¸€è¡Œ
+                string firstStackLine = "";
+                if (!string.IsNullOrEmpty(stackTrace))
+                {
+                    string[] lines = stackTrace.Split('\n');
+                    if (lines.Length > 0)
+                    {
+                        firstStackLine = $"\n  â†’ {lines[0].Trim()}";
+                    }
+                }
+                logString = $"<color=red>{logString}{firstStackLine}</color>";
                 break;
             case LogType.Warning:
                 logString = $"<color=yellow>{logString}</color>";
@@ -41,17 +51,17 @@ public class InGameLogger : MonoBehaviour
                 break;
         }
 
-        // ½«ĞÂÈÕÖ¾¼ÓÈë¶ÓÁĞ
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         _logQueue.Enqueue(logString);
 
-        // Èç¹ûÈÕÖ¾ÊıÁ¿³¬¹ıÉÏÏŞ£¬ÔòÒÆ³ı×îÔçµÄÈÕÖ¾
+        // ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ş£ï¿½ï¿½ï¿½ï¿½Æ³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¾
         while (_logQueue.Count > MaxLogLines)
         {
             _logQueue.Dequeue();
         }
 
-        // ¸üĞÂÏÔÊ¾µÄÎÄ±¾
-        // Ê¹ÓÃStringBuilderÒÔ»ñµÃ¸üºÃµÄĞÔÄÜ
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½Ä±ï¿½
+        // Ê¹ï¿½ï¿½StringBuilderï¿½Ô»ï¿½Ã¸ï¿½ï¿½Ãµï¿½ï¿½ï¿½ï¿½ï¿½
         var builder = new System.Text.StringBuilder();
         foreach (string line in _logQueue)
         {
@@ -59,7 +69,7 @@ public class InGameLogger : MonoBehaviour
         }
         _logContent = builder.ToString();
 
-        // ÔÚÖ÷Ïß³Ì¸üĞÂUI
+        // ï¿½ï¿½ï¿½ï¿½ï¿½ß³Ì¸ï¿½ï¿½ï¿½UI
         if (logText != null)
         {
             logText.text = _logContent;
