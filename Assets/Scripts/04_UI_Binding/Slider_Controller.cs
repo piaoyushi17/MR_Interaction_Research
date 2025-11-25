@@ -10,13 +10,14 @@ public class Slider_Controller : MonoBehaviour
 
     private Slider _slider;
     public Slider_Light_Channel sliderLightChannel;
+    public Slider_Light_Channel.LightParameterType parameterType;
 
 
 
 
     private void SendSliderValueChanged(float value)
     {
-        sliderLightChannel.SendChannelMessage(Slider_Light_Channel.LightParameterType.Intensity, value);
+        sliderLightChannel.SendChannelMessage(parameterType, value);
     }
 
 

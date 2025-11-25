@@ -16,13 +16,14 @@ public class Light_Controller : MonoBehaviour
                 _light.intensity = value * 20f;
                 break;
             case Slider_Light_Channel.LightParameterType.Range:
-                _light.range = value;
+                _light.spotAngle = value * 100f;
                 break;
             case Slider_Light_Channel.LightParameterType.SpotAngle:
-                _light.spotAngle = value;
+                _light.innerSpotAngle = value * 100f;
+                Debug.Log("value = " + value);
                 break;
-            case Slider_Light_Channel.LightParameterType.Color:
-                _light.color = Color.Lerp(Color.white, Color.red, value);
+            case Slider_Light_Channel.LightParameterType.ShadowStrength:
+                _light.shadowStrength = value;
                 break;
         }
     }

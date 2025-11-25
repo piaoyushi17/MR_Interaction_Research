@@ -6,10 +6,22 @@ public class Slider_Light_Channel : ScriptableObject
 {
     public enum LightParameterType
     {
+        /// <summary>
+        /// 光强度
+        /// </summary>
         Intensity,
+        /// <summary>
+        /// 光范围
+        /// </summary>
         Range,
+        /// <summary>
+        /// 光的软硬
+        /// </summary>
         SpotAngle,
-        Color
+        /// <summary>
+        /// 阴影的强度（深浅）
+        /// </summary>
+        ShadowStrength
     }
 
     /// <summary>
