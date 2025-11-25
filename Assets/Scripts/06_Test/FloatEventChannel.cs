@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-[CreateAssetMenu(menuName = "Events/slider与light之间的通信")]
+[CreateAssetMenu(menuName = "Events/(Test)slider与light之间的通信")]
 public class FloatEventChannel : ScriptableObject
 {
     /// <summary>
