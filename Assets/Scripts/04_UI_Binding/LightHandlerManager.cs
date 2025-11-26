@@ -14,12 +14,6 @@ public class LightHandlerManager : MonoBehaviour
     [Tooltip("Slider_Panel 的 Prefab")]
     public GameObject sliderPanelPrefab;
 
-    [Tooltip("Slider_Panel 相对于第一个吸附的 handler 的位置偏移")]
-    public Vector3 sliderPanelOffset = new(0, 0.2f, 0);
-
-    [Tooltip("是否使用世界坐标偏移（false 则使用局部坐标）")]
-    public bool useWorldSpaceOffset = true;
-
     // 已经吸附的 handler 集合
     private readonly HashSet<LightHandlerSnapToAnchor> snappedHandlers = new();
 
@@ -140,56 +134,32 @@ public class LightHandlerManager : MonoBehaviour
     /// </summary>
     private void CreateSliderPanel(LightHandlerSnapToAnchor firstHandler)
     {
-        // 递归查找 Panel_Spawn_Anchor（支持子物体的子物体）
-        Transform spawnAnchor = FindChildRecursive(firstHandler.transform, "Panel_Spawn_Anchor");
+        Transform spawnAnchor = firstHandler.transform.Find("Panel_Spawn_Anchor");
 
-        Vector3 spawnPosition;
-        Quaternion spawnRotation;
-
-        if (spawnAnchor != null)
-        {
-            // 使用 Panel_Spawn_Anchor 的位置和旋转
-            spawnAnchor.GetPositionAndRotation(out spawnPosition, out spawnRotation);
-
-        }
-        else
-        {
-
-            if (useWorldSpaceOffset)
-            {
-                spawnPosition = firstHandler.transform.position + sliderPanelOffset;
-            }
-            else
-            {
-                spawnPosition = firstHandler.transform.position + firstHandler.transform.TransformDirection(sliderPanelOffset);
-            }
-            spawnRotation = Quaternion.identity;
-        }
+        spawnAnchor.GetPositionAndRotation(out Vector3 spawnPosition, out Quaternion spawnRotation);
 
         // 实例化 Slider_Panel
         sliderPanelInstance = Instantiate(sliderPanelPrefab, spawnPosition, spawnRotation);
 
-    }
-
-    /// <summary>
-    /// 递归查找子物体
-    /// </summary>
-    private Transform FindChildRecursive(Transform parent, string childName)
-    {
-        // 先查找直接子物体
-        Transform child = parent.Find(childName);
-        if (child != null)
-            return child;
-
-        // 递归查找所有子物体
-        foreach (Transform t in parent)
+        // 让 panel 朝向相机
+        Camera mainCamera = Camera.main;
+        if (mainCamera != null)
         {
-            child = FindChildRecursive(t, childName);
-            if (child != null)
-                return child;
-        }
+            Vector3 directionToCamera = mainCamera.transform.position - sliderPanelInstance.transform.position;
+            directionToCamera.y = 0; // 忽略Y轴，只在水平面旋转
 
-        return null;
+            if (directionToCamera != Vector3.zero)
+            {
+                Quaternion lookRotation = Quaternion.LookRotation(directionToCamera);
+                // UI面板通常需要旋转180度才是正面朝向
+                sliderPanelInstance.transform.rotation = lookRotation * Quaternion.Euler(0, 180, 0);
+                Debug.Log("[LightHandlerManager] Panel rotated to face camera");
+            }
+        }
+        else
+        {
+            Debug.LogWarning("[LightHandlerManager] Main camera not found, panel keeps original rotation");
+        }
     }
 
     /// <summary>
