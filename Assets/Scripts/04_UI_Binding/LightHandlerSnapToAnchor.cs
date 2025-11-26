@@ -140,6 +140,13 @@ public class LightHandlerSnapToAnchor : MonoBehaviour
         // 确保最终精确对齐
         transform.SetPositionAndRotation(targetPosition, targetRotation);
 
+        // 吸附完成后，禁用抓取功能，防止用户再次抓取
+        if (grabInteractable != null)
+        {
+            grabInteractable.enabled = false;
+            Debug.Log($"[LightHandlerSnapToAnchor] Grab disabled for {gameObject.name}");
+        }
+
         // 触发吸附完成事件
         OnSnapCompleted?.Invoke(this);
     }

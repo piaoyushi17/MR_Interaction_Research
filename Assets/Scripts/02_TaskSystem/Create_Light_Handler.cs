@@ -11,56 +11,65 @@ public class Create_Light_Handler : MonoBehaviour
     {
         Debug.Log("Create Light Handler");
 
+        // 查找 LightHandlerManager
+        LightHandlerManager manager = FindFirstObjectByType<LightHandlerManager>();
+        if (manager == null)
+        {
+            Debug.LogWarning("[Create_Light_Handler] Manager not found!");
+            return;
+        }
+
+        // 检查是否可以创建下一个 handler
+        if (!manager.CanCreateNextHandler())
+        {
+            Debug.LogWarning("[Create_Light_Handler] Please snap current handler to anchor first!");
+            return;
+        }
+
+        // 获取当前应该创建的 handler 信息
+        var (index, anchorTag) = manager.GetNextHandlerInfo();
+        if (index < 0)
+        {
+            Debug.LogWarning("[Create_Light_Handler] Cannot create more handlers!");
+            return;
+        }
+
+        Debug.Log($"[Create_Light_Handler] Creating handler {index} for anchor tag: {anchorTag}");
+
         // 实例化 Light_handler prefab
         if (lightHandlerPrefab != null)
         {
             GameObject lightHandlerInstance = Instantiate(lightHandlerPrefab, spawnTransform.position, spawnTransform.rotation);
 
-            // 找到场景中 tag 为 LightAnchor 的物体
-            GameObject lightAnchor = GameObject.FindGameObjectWithTag("LightAnchor_0");
+            // 找到对应的 LightAnchor
+            GameObject lightAnchor = GameObject.FindGameObjectWithTag(anchorTag);
 
             if (lightAnchor != null)
             {
-                // 获取实例化物体上可能有 anchorTransform 字段的组件
-                MonoBehaviour[] components = lightHandlerInstance.GetComponents<MonoBehaviour>();
+                Debug.Log($"[Create_Light_Handler] Found anchor: {lightAnchor.name}");
 
-                foreach (var component in components)
+                // 获取 LightHandlerSnapToAnchor 组件并设置
+                if (lightHandlerInstance.TryGetComponent<LightHandlerSnapToAnchor>(out var snapComponent))
                 {
-                    // 使用反射查找 anchorTransform 字段
-                    var field = component.GetType().GetField("anchorTransform");
-                    if (field != null && field.FieldType == typeof(Transform))
-                    {
-                        field.SetValue(component, lightAnchor.transform);
-                        break;
-                    }
-                }
-            }
-            else
-            {
-                //Debug.LogWarning("未找到 tag 为 LightAnchor 的物体！");
-            }
+                    // 设置 anchorTransform
+                    snapComponent.anchorTransform = lightAnchor.transform;
+                    // 设置 anchorTag
+                    snapComponent.anchorTag = anchorTag;
 
-            // 将创建的 handler 注册到 LightHandlerManager
-            if (lightHandlerInstance.TryGetComponent<LightHandlerSnapToAnchor>(out var snapComponent))
-            {
-                LightHandlerManager manager = FindFirstObjectByType<LightHandlerManager>();
-                if (manager != null)
-                {
+                    // 注册到 manager
                     manager.RegisterHandler(snapComponent);
-                }
-                else
-                {
-                    //Debug.LogWarning("场景中未找到 LightHandlerManager！");
+
+                    Debug.Log($"[Create_Light_Handler] Handler configured for {anchorTag}");
                 }
             }
             else
             {
-                //Debug.LogWarning("Light Handler Prefab 上没有 LightHandlerSnapToAnchor 组件！");
+                Debug.LogWarning($"[Create_Light_Handler] Anchor with tag {anchorTag} not found!");
             }
         }
         else
         {
-            //Debug.LogWarning("lightHandlerPrefab 未赋值！");
+            Debug.LogWarning("[Create_Light_Handler] lightHandlerPrefab not assigned!");
         }
     }
 }

@@ -26,6 +26,9 @@ public class LightHandlerManager : MonoBehaviour
     // 实例化的 Slider_Panel
     private GameObject sliderPanelInstance;
 
+    // 当前应该创建的 handler 索引（0, 1, 2）
+    private int currentHandlerIndex = 0;
+
     private void OnEnable()
     {
         // 订阅所有 handler 的吸附完成事件
@@ -51,6 +54,47 @@ public class LightHandlerManager : MonoBehaviour
     }
 
     /// <summary>
+    /// 检查是否可以创建下一个 handler
+    /// </summary>
+    public bool CanCreateNextHandler()
+    {
+        // 如果已经创建了3个，不能再创建
+        if (currentHandlerIndex >= 3)
+        {
+            return false;
+        }
+
+        // 检查已注册的 handler 是否都已吸附
+        // 只有当已创建的所有 handler 都吸附后，才能创建下一个
+        int registeredCount = lightHandlers.Count;
+        int snappedCount = snappedHandlers.Count;
+
+        bool canCreate = registeredCount == snappedCount;
+
+        if (!canCreate)
+        {
+            Debug.LogWarning($"[LightHandlerManager] Cannot create next handler! Registered: {registeredCount}, Snapped: {snappedCount}");
+        }
+
+        return canCreate;
+    }
+
+    /// <summary>
+    /// 获取当前应该创建的 handler 索引和对应的 anchor tag
+    /// </summary>
+    public (int index, string anchorTag) GetNextHandlerInfo()
+    {
+        if (currentHandlerIndex >= 3)
+        {
+            Debug.LogWarning("[LightHandlerManager] All 3 handlers already created!");
+            return (-1, null);
+        }
+
+        string anchorTag = $"LightAnchor_{currentHandlerIndex}";
+        return (currentHandlerIndex, anchorTag);
+    }
+
+    /// <summary>
     /// 动态注册一个新的 Light Handler（用于运行时创建的 handler）
     /// </summary>
     public void RegisterHandler(LightHandlerSnapToAnchor handler)
@@ -70,12 +114,25 @@ public class LightHandlerManager : MonoBehaviour
         // 添加到已吸附集合
         snappedHandlers.Add(handler);
 
+        Debug.Log($"[LightHandlerManager] Handler {handler.name} snapped. Total: {snappedHandlers.Count}");
 
-        // 如果是第一个吸附的 handler，实例化 Slider_Panel
-        if (snappedHandlers.Count == 1 && sliderPanelPrefab != null)
+        // 销毁之前的 panel（如果存在）
+        if (sliderPanelInstance != null)
+        {
+            Debug.Log("[LightHandlerManager] Destroying previous panel");
+            Destroy(sliderPanelInstance);
+            sliderPanelInstance = null;
+        }
+
+        // 创建新的 Slider_Panel
+        if (sliderPanelPrefab != null)
         {
             CreateSliderPanel(handler);
         }
+
+        // 增加索引，准备创建下一个 handler
+        currentHandlerIndex++;
+        Debug.Log($"[LightHandlerManager] Next handler index: {currentHandlerIndex}");
     }
 
     /// <summary>
@@ -157,6 +214,7 @@ public class LightHandlerManager : MonoBehaviour
     public void ResetAllHandlers()
     {
         snappedHandlers.Clear();
+        currentHandlerIndex = 0;
 
         if (sliderPanelInstance != null)
         {
@@ -164,5 +222,6 @@ public class LightHandlerManager : MonoBehaviour
             sliderPanelInstance = null;
         }
 
+        Debug.Log("[LightHandlerManager] All handlers reset. Index back to 0.");
     }
 }
