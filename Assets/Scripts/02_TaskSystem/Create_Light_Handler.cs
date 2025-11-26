@@ -5,7 +5,7 @@ public class Create_Light_Handler : MonoBehaviour
 {
     public GameObject lightHandlerPrefab;
 
-    public Transform createTransform;
+    public Transform spawnTransform;
 
     public void OnButtonClick()
     {
@@ -14,7 +14,7 @@ public class Create_Light_Handler : MonoBehaviour
         // 实例化 Light_handler prefab
         if (lightHandlerPrefab != null)
         {
-            GameObject lightHandlerInstance = Instantiate(lightHandlerPrefab, createTransform.position, createTransform.rotation);
+            GameObject lightHandlerInstance = Instantiate(lightHandlerPrefab, spawnTransform.position, spawnTransform.rotation);
 
             // 找到场景中 tag 为 LightAnchor 的物体
             GameObject lightAnchor = GameObject.FindGameObjectWithTag("LightAnchor");
@@ -39,6 +39,24 @@ public class Create_Light_Handler : MonoBehaviour
             else
             {
                 Debug.LogWarning("未找到 tag 为 LightAnchor 的物体！");
+            }
+
+            // 将创建的 handler 注册到 LightHandlerManager
+            if (lightHandlerInstance.TryGetComponent<LightHandlerSnapToAnchor>(out var snapComponent))
+            {
+                LightHandlerManager manager = FindFirstObjectByType<LightHandlerManager>();
+                if (manager != null)
+                {
+                    manager.RegisterHandler(snapComponent);
+                }
+                else
+                {
+                    Debug.LogWarning("场景中未找到 LightHandlerManager！");
+                }
+            }
+            else
+            {
+                Debug.LogWarning("Light Handler Prefab 上没有 LightHandlerSnapToAnchor 组件！");
             }
         }
         else

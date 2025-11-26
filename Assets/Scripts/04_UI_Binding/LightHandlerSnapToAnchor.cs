@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -10,6 +11,11 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 [RequireComponent(typeof(Rigidbody))]
 public class LightHandlerSnapToAnchor : MonoBehaviour
 {
+    /// <summary>
+    /// 吸附完成时触发的事件
+    /// </summary>
+    public event Action<LightHandlerSnapToAnchor> OnSnapCompleted;
+
     [Header("Snap Settings")]
     [Tooltip("Light_Anchor 的 Transform")]
     public Transform anchorTransform;
@@ -110,11 +116,7 @@ public class LightHandlerSnapToAnchor : MonoBehaviour
             yield break;
         }
 
-        // 在吸附期间禁用物理，防止抖动
-        // if (rb != null)
-        // {
-        //     rb.isKinematic = true;
-        // }
+
 
         // 记录起始位置和旋转
         transform.GetPositionAndRotation(out Vector3 startPosition, out Quaternion startRotation);
@@ -138,15 +140,7 @@ public class LightHandlerSnapToAnchor : MonoBehaviour
         // 确保最终精确对齐
         transform.SetPositionAndRotation(targetPosition, targetRotation);
 
-        // // 吸附完成后，清空速度
-        // if (rb != null)
-        // {
-        //     rb.linearVelocity = Vector3.zero;
-        //     rb.angularVelocity = Vector3.zero;
-        //     // 可以选择保持 kinematic 或重新启用物理
-        //     // 如果你希望吸附后 handler 保持固定，保持 isKinematic = true
-        //     // 如果你希望可以再次移动它，设置 isKinematic = false
-        //     rb.isKinematic = false;
-        // }
+        // 触发吸附完成事件
+        OnSnapCompleted?.Invoke(this);
     }
 }
