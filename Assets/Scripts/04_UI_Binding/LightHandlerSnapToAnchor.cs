@@ -24,7 +24,7 @@ public class LightHandlerSnapToAnchor : MonoBehaviour
     public float snapDuration = 0.3f;
 
     [Tooltip("Light_Anchor 的标签")]
-    public string anchorTag = "LightAnchor";
+    public string anchorTag = "LightAnchor_0";
 
     private XRGrabInteractable grabInteractable;
     private Rigidbody rb;

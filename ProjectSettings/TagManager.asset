@@ -7,7 +7,9 @@ TagManager:
   - Camera0
   - TrackerObject
   - HandInteractor
-  - LightAnchor
+  - LightAnchor_0
+  - LightAnchor_1
+  - LightAnchor_2
   layers:
   - Default
   - TransparentFX

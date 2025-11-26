@@ -8,20 +8,20 @@ public class LightHandlerManager : MonoBehaviour
 {
     [Header("Handler References")]
     [Tooltip("所有需要管理的 Light Handler")]
-    public List<LightHandlerSnapToAnchor> lightHandlers = new List<LightHandlerSnapToAnchor>();
+    public List<LightHandlerSnapToAnchor> lightHandlers = new();
 
     [Header("Slider Panel Settings")]
     [Tooltip("Slider_Panel 的 Prefab")]
     public GameObject sliderPanelPrefab;
 
     [Tooltip("Slider_Panel 相对于第一个吸附的 handler 的位置偏移")]
-    public Vector3 sliderPanelOffset = new Vector3(0, 0.2f, 0);
+    public Vector3 sliderPanelOffset = new(0, 0.2f, 0);
 
     [Tooltip("是否使用世界坐标偏移（false 则使用局部坐标）")]
     public bool useWorldSpaceOffset = true;
 
     // 已经吸附的 handler 集合
-    private HashSet<LightHandlerSnapToAnchor> snappedHandlers = new HashSet<LightHandlerSnapToAnchor>();
+    private readonly HashSet<LightHandlerSnapToAnchor> snappedHandlers = new();
 
     // 实例化的 Slider_Panel
     private GameObject sliderPanelInstance;
@@ -59,7 +59,6 @@ public class LightHandlerManager : MonoBehaviour
         {
             lightHandlers.Add(handler);
             handler.OnSnapCompleted += OnHandlerSnapped;
-            Debug.Log($"Handler {handler.name} 已动态注册到 LightHandlerManager");
         }
     }
 
@@ -71,7 +70,6 @@ public class LightHandlerManager : MonoBehaviour
         // 添加到已吸附集合
         snappedHandlers.Add(handler);
 
-        Debug.Log($"Handler {handler.name} 已吸附，当前总数：{snappedHandlers.Count}");
 
         // 如果是第一个吸附的 handler，实例化 Slider_Panel
         if (snappedHandlers.Count == 1 && sliderPanelPrefab != null)
@@ -96,15 +94,9 @@ public class LightHandlerManager : MonoBehaviour
             // 使用 Panel_Spawn_Anchor 的位置和旋转
             spawnAnchor.GetPositionAndRotation(out spawnPosition, out spawnRotation);
 
-            // Debug info
-            Debug.Log($"[LightHandlerManager] Found Panel_Spawn_Anchor");
-            Debug.Log($"[LightHandlerManager] Handler pos: {firstHandler.transform.position}");
-            Debug.Log($"[LightHandlerManager] Anchor pos: {spawnPosition}");
-            Debug.Log($"[LightHandlerManager] Distance: {Vector3.Distance(firstHandler.transform.position, spawnPosition)}");
         }
         else
         {
-            Debug.LogWarning($"[LightHandlerManager] Panel_Spawn_Anchor not found in {firstHandler.name}, using offset fallback");
 
             if (useWorldSpaceOffset)
             {
@@ -120,7 +112,6 @@ public class LightHandlerManager : MonoBehaviour
         // 实例化 Slider_Panel
         sliderPanelInstance = Instantiate(sliderPanelPrefab, spawnPosition, spawnRotation);
 
-        Debug.Log($"[LightHandlerManager] Slider_Panel created at: {spawnPosition}");
     }
 
     /// <summary>
@@ -173,6 +164,5 @@ public class LightHandlerManager : MonoBehaviour
             sliderPanelInstance = null;
         }
 
-        Debug.Log("所有 Handler 状态已重置");
     }
 }
