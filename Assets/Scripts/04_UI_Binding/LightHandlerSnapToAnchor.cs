@@ -1,0 +1,152 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+
+/// <summary>
+/// 让 Light_handler 在释放时可以吸附到 Light_Anchor 上
+/// </summary>
+[RequireComponent(typeof(XRGrabInteractable))]
+[RequireComponent(typeof(Rigidbody))]
+public class LightHandlerSnapToAnchor : MonoBehaviour
+{
+    [Header("Snap Settings")]
+    [Tooltip("Light_Anchor 的 Transform")]
+    public Transform anchorTransform;
+
+    [Tooltip("吸附动画的持续时间（秒）")]
+    public float snapDuration = 0.3f;
+
+    [Tooltip("Light_Anchor 的标签")]
+    public string anchorTag = "LightAnchor";
+
+    private XRGrabInteractable grabInteractable;
+    private Rigidbody rb;
+
+    // 用于检测是否在锚点区域内
+    private bool isTouchingAnchor = false;
+
+    // 用于管理吸附动画的协程
+    private Coroutine snapCoroutine;
+
+    // 记录初始位置和旋转
+    private Vector3 initialPosition;
+    private Quaternion initialRotation;
+
+    void Awake()
+    {
+        grabInteractable = GetComponent<XRGrabInteractable>();
+        rb = GetComponent<Rigidbody>();
+
+        // 记录初始状态
+        initialPosition = transform.position;
+        initialRotation = transform.rotation;
+    }
+
+    private void OnEnable()
+    {
+        if (grabInteractable != null)
+        {
+            grabInteractable.selectExited.AddListener(OnRelease);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (grabInteractable != null)
+        {
+            grabInteractable.selectExited.RemoveListener(OnRelease);
+        }
+    }
+
+    /// <summary>
+    /// 当用户释放 handler 时触发
+    /// </summary>
+    private void OnRelease(SelectExitEventArgs args)
+    {
+        // 停止之前的吸附动画
+        if (snapCoroutine != null)
+        {
+            StopCoroutine(snapCoroutine);
+        }
+
+        // 如果在锚点区域内释放
+        if (isTouchingAnchor && anchorTransform != null)
+        {
+            // 开始吸附动画
+            snapCoroutine = StartCoroutine(SnapToAnchor());
+        }
+    }
+
+    /// <summary>
+    /// 检测是否进入了锚点的碰撞区域
+    /// </summary>
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag(anchorTag))
+        {
+            isTouchingAnchor = true;
+        }
+    }
+
+    /// <summary>
+    /// 检测是否离开了锚点的碰撞区域
+    /// </summary>
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag(anchorTag))
+        {
+            isTouchingAnchor = false;
+        }
+    }
+
+    /// <summary>
+    /// 吸附到锚点的动画协程
+    /// </summary>
+    private IEnumerator SnapToAnchor()
+    {
+        if (anchorTransform == null)
+        {
+            yield break;
+        }
+
+        // 在吸附期间禁用物理，防止抖动
+        // if (rb != null)
+        // {
+        //     rb.isKinematic = true;
+        // }
+
+        // 记录起始位置和旋转
+        transform.GetPositionAndRotation(out Vector3 startPosition, out Quaternion startRotation);
+
+        // 目标位置和旋转（锚点的位置和旋转）
+        anchorTransform.GetPositionAndRotation(out Vector3 targetPosition, out Quaternion targetRotation);
+        float elapsedTime = 0f;
+
+        while (elapsedTime < snapDuration)
+        {
+            float progress = elapsedTime / snapDuration;
+            // 使用 SmoothStep 让动画更自然
+            progress = Mathf.SmoothStep(0, 1, progress);
+
+            // 插值位置和旋转
+            transform.SetPositionAndRotation(Vector3.Lerp(startPosition, targetPosition, progress), Quaternion.Slerp(startRotation, targetRotation, progress));
+            elapsedTime += Time.deltaTime;
+            yield return null;
+        }
+
+        // 确保最终精确对齐
+        transform.SetPositionAndRotation(targetPosition, targetRotation);
+
+        // // 吸附完成后，清空速度
+        // if (rb != null)
+        // {
+        //     rb.linearVelocity = Vector3.zero;
+        //     rb.angularVelocity = Vector3.zero;
+        //     // 可以选择保持 kinematic 或重新启用物理
+        //     // 如果你希望吸附后 handler 保持固定，保持 isKinematic = true
+        //     // 如果你希望可以再次移动它，设置 isKinematic = false
+        //     rb.isKinematic = false;
+        // }
+    }
+}

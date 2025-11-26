@@ -20,7 +20,6 @@ public class Light_Controller : MonoBehaviour
                 break;
             case Slider_Light_Channel.LightParameterType.SpotAngle:
                 _light.innerSpotAngle = value * 100f;
-                Debug.Log("value = " + value);
                 break;
             case Slider_Light_Channel.LightParameterType.ShadowStrength:
                 _light.shadowStrength = value;
