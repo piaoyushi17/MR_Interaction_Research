@@ -250,8 +250,8 @@ public class LightHandlerManager : MonoBehaviour
         return labelKey switch
         {
             "Intensity" => "光强",
-            "OutterAngle" => "外径",
-            "InnerAngle" => "内径",
+            "OutterAngle" => "灯光外径",
+            "InnerAngle" => "灯光内径",
             "ShadowStrength" => "阴影强度",
             _ => labelKey
         };
