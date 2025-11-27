@@ -37,10 +37,10 @@ public class Light_Controller : MonoBehaviour
             case Slider_Light_Channel.LightParameterType.Intensity:
                 _light.intensity = value * 20f;
                 break;
-            case Slider_Light_Channel.LightParameterType.Range:
+            case Slider_Light_Channel.LightParameterType.OutterAngle:
                 _light.spotAngle = value * 100f;
                 break;
-            case Slider_Light_Channel.LightParameterType.SpotAngle:
+            case Slider_Light_Channel.LightParameterType.InnerAngle:
                 _light.innerSpotAngle = value * 100f;
                 break;
             case Slider_Light_Channel.LightParameterType.ShadowStrength:

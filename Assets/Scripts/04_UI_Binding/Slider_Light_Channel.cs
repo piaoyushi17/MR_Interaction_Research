@@ -11,13 +11,13 @@ public class Slider_Light_Channel : ScriptableObject
         /// </summary>
         Intensity,
         /// <summary>
-        /// 光范围
+        /// 灯光外径
         /// </summary>
-        Range,
+        OutterAngle,
         /// <summary>
-        /// 光的软硬
+        /// 灯光内径
         /// </summary>
-        SpotAngle,
+        InnerAngle,
         /// <summary>
         /// 阴影的强度（深浅）
         /// </summary>

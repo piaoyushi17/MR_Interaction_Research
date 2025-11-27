@@ -166,6 +166,98 @@ public class LightHandlerManager : MonoBehaviour
     }
 
     /// <summary>
+    /// 根据handler索引配置slider的参数类型和label文字
+    /// </summary>
+    private void ConfigureSliderParameters(Slider_Controller[] sliderControllers, int handlerIndex)
+    {
+        if (sliderControllers.Length < 2)
+        {
+            Debug.LogWarning($"[LightHandlerManager] Expected at least 2 sliders, found {sliderControllers.Length}");
+            return;
+        }
+
+        // 根据handler索引设置不同的参数组合
+        switch (handlerIndex)
+        {
+            case 0: // anchor0: Intensity, OutterAngle
+                ConfigureSlider(sliderControllers[0], Slider_Light_Channel.LightParameterType.Intensity, "Intensity");
+                ConfigureSlider(sliderControllers[1], Slider_Light_Channel.LightParameterType.OutterAngle, "OutterAngle");
+                Debug.Log("[LightHandlerManager] Handler 0: Configured sliders for Intensity and OutterAngle");
+                break;
+
+            case 1: // anchor1: Intensity, InnerAngle
+                ConfigureSlider(sliderControllers[0], Slider_Light_Channel.LightParameterType.Intensity, "Intensity");
+                ConfigureSlider(sliderControllers[1], Slider_Light_Channel.LightParameterType.InnerAngle, "InnerAngle");
+                Debug.Log("[LightHandlerManager] Handler 1: Configured sliders for Intensity and InnerAngle");
+                break;
+
+            case 2: // anchor2: Intensity, ShadowStrength
+                ConfigureSlider(sliderControllers[0], Slider_Light_Channel.LightParameterType.Intensity, "Intensity");
+                ConfigureSlider(sliderControllers[1], Slider_Light_Channel.LightParameterType.ShadowStrength, "ShadowStrength");
+                Debug.Log("[LightHandlerManager] Handler 2: Configured sliders for Intensity and ShadowStrength");
+                break;
+
+            default:
+                Debug.LogWarning($"[LightHandlerManager] Unknown handler index: {handlerIndex}");
+                break;
+        }
+    }
+
+    /// <summary>
+    /// 配置单个slider的参数类型和label文字
+    /// </summary>
+    private void ConfigureSlider(Slider_Controller sliderController, Slider_Light_Channel.LightParameterType parameterType, string labelKey)
+    {
+        // 设置参数类型
+        sliderController.parameterType = parameterType;
+
+        // 查找同级的label1对象
+        Transform label1 = sliderController.transform.parent?.Find("label1");
+        if (label1 != null)
+        {
+            // 尝试获取Text或TextMeshPro组件
+            var text = label1.GetComponent<UnityEngine.UI.Text>();
+            if (text != null)
+            {
+                text.text = GetLabelText(labelKey);
+                Debug.Log($"[LightHandlerManager] Set label text to: {text.text}");
+            }
+            else
+            {
+                var tmpText = label1.GetComponent<TMPro.TextMeshProUGUI>();
+                if (tmpText != null)
+                {
+                    tmpText.text = GetLabelText(labelKey);
+                    Debug.Log($"[LightHandlerManager] Set TMP label text to: {tmpText.text}");
+                }
+                else
+                {
+                    Debug.LogWarning($"[LightHandlerManager] No Text or TMP component found on label1");
+                }
+            }
+        }
+        else
+        {
+            Debug.LogWarning($"[LightHandlerManager] label1 not found as sibling of {sliderController.gameObject.name}");
+        }
+    }
+
+    /// <summary>
+    /// 根据参数类型返回对应的中文label文字
+    /// </summary>
+    private string GetLabelText(string labelKey)
+    {
+        return labelKey switch
+        {
+            "Intensity" => "光强",
+            "OutterAngle" => "外径",
+            "InnerAngle" => "内径",
+            "ShadowStrength" => "阴影强度",
+            _ => labelKey
+        };
+    }
+
+    /// <summary>
     /// 绑定panel上的slider到对应的light
     /// </summary>
     private void BindSliderToLight(GameObject panel, LightHandlerSnapToAnchor handler)
@@ -175,6 +267,10 @@ public class LightHandlerManager : MonoBehaviour
 
         // 找到panel上所有的Slider_Controller，设置它们的通道
         Slider_Controller[] sliderControllers = panel.GetComponentsInChildren<Slider_Controller>();
+
+        // 根据当前handler索引设置不同的参数类型
+        ConfigureSliderParameters(sliderControllers, currentHandlerIndex);
+
         foreach (var sliderController in sliderControllers)
         {
             sliderController.sliderLightChannel = newChannel;
