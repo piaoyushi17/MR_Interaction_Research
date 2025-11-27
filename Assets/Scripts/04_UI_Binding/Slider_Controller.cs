@@ -5,11 +5,19 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Slider))]
 public class Slider_Controller : MonoBehaviour
 {
-
-
-
     private Slider _slider;
-    public Slider_Light_Channel sliderLightChannel;
+
+    private Slider_Light_Channel _sliderLightChannel;
+    public Slider_Light_Channel sliderLightChannel
+    {
+        get => _sliderLightChannel;
+        set
+        {
+            _sliderLightChannel = value;
+            Debug.Log($"[Slider_Controller] Channel set for {gameObject.name}");
+        }
+    }
+
     public Slider_Light_Channel.LightParameterType parameterType;
 
 

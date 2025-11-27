@@ -160,6 +160,53 @@ public class LightHandlerManager : MonoBehaviour
         {
             Debug.LogWarning("[LightHandlerManager] Main camera not found, panel keeps original rotation");
         }
+
+        // 为这个handler创建独立的通道，实现slider和light的一对一绑定
+        BindSliderToLight(sliderPanelInstance, firstHandler);
+    }
+
+    /// <summary>
+    /// 绑定panel上的slider到对应的light
+    /// </summary>
+    private void BindSliderToLight(GameObject panel, LightHandlerSnapToAnchor handler)
+    {
+        // 运行时创建一个新的通道实例
+        Slider_Light_Channel newChannel = ScriptableObject.CreateInstance<Slider_Light_Channel>();
+
+        // 找到panel上所有的Slider_Controller，设置它们的通道
+        Slider_Controller[] sliderControllers = panel.GetComponentsInChildren<Slider_Controller>();
+        foreach (var sliderController in sliderControllers)
+        {
+            sliderController.sliderLightChannel = newChannel;
+        }
+
+        Debug.Log($"[LightHandlerManager] Found {sliderControllers.Length} sliders on panel");
+
+        // 找到对应的light（在anchor上或handler上）
+        Light_Controller lightController = null;
+
+        // 先在anchor上找
+        if (handler.anchorTransform != null)
+        {
+            lightController = handler.anchorTransform.GetComponentInChildren<Light_Controller>();
+        }
+
+        // 如果anchor上没有，在handler上找
+        if (lightController == null)
+        {
+            lightController = handler.GetComponentInChildren<Light_Controller>();
+        }
+
+        if (lightController != null)
+        {
+            // 设置light的通道
+            lightController.sliderLightChannel = newChannel;
+            Debug.Log($"[LightHandlerManager] Bound sliders to light: {lightController.gameObject.name}");
+        }
+        else
+        {
+            Debug.LogWarning("[LightHandlerManager] Light_Controller not found for this handler!");
+        }
     }
 
     /// <summary>

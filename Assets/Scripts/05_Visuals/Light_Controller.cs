@@ -2,7 +2,29 @@ using UnityEngine;
 
 public class Light_Controller : MonoBehaviour
 {
-    public Slider_Light_Channel sliderLightChannel;
+    private Slider_Light_Channel _sliderLightChannel;
+    public Slider_Light_Channel sliderLightChannel
+    {
+        get => _sliderLightChannel;
+        set
+        {
+            // 取消旧通道的订阅
+            if (_sliderLightChannel != null)
+            {
+                _sliderLightChannel.OnChannelMessageReceived -= OnSliderLightChannelReceived;
+            }
+
+            // 设置新通道
+            _sliderLightChannel = value;
+
+            // 订阅新通道
+            if (_sliderLightChannel != null && _light != null)
+            {
+                _sliderLightChannel.OnChannelMessageReceived += OnSliderLightChannelReceived;
+                Debug.Log($"[Light_Controller] Channel updated for {gameObject.name}");
+            }
+        }
+    }
 
     private Light _light;
 
@@ -30,19 +52,20 @@ public class Light_Controller : MonoBehaviour
     void Awake()
     {
         _light = GetComponentInChildren<Light>();
-        if (_light != null)
+
+        // 如果在Inspector中已经设置了channel，进行订阅
+        if (_light != null && _sliderLightChannel != null)
         {
-            sliderLightChannel.OnChannelMessageReceived += OnSliderLightChannelReceived;
+            _sliderLightChannel.OnChannelMessageReceived += OnSliderLightChannelReceived;
         }
     }
 
-
-
     void OnDestroy()
     {
-        if (_light != null)
+        // 取消订阅
+        if (_sliderLightChannel != null)
         {
-            sliderLightChannel.OnChannelMessageReceived -= OnSliderLightChannelReceived;
+            _sliderLightChannel.OnChannelMessageReceived -= OnSliderLightChannelReceived;
         }
     }
 }

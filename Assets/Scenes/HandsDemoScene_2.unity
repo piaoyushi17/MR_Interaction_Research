@@ -2203,8 +2203,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LightHandlerManager
   lightHandlers: []
   sliderPanelPrefab: {fileID: 1371880652440190603, guid: cf48773ba7c46434da264f579c436822, type: 3}
-  sliderPanelOffset: {x: 0, y: 0, z: 0}
-  useWorldSpaceOffset: 0
 --- !u!4 &655441892
 Transform:
   m_ObjectHideFlags: 0
@@ -5104,7 +5102,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 520c4a73446f1f74baacb8a454d4845f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Light_Controller
-  sliderLightChannel: {fileID: 11400000, guid: 4b5e3bfca14ebda4a9459dc917ffcb53, type: 2}
 --- !u!114 &1462639636
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8784,11 +8781,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5555170956356108746, guid: cf48773ba7c46434da264f579c436822, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.455
+      value: -1.012
       objectReference: {fileID: 0}
     - target: {fileID: 5555170956356108746, guid: cf48773ba7c46434da264f579c436822, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.695
+      value: 1.898
       objectReference: {fileID: 0}
     - target: {fileID: 5555170956356108746, guid: cf48773ba7c46434da264f579c436822, type: 3}
       propertyPath: m_LocalPosition.z
