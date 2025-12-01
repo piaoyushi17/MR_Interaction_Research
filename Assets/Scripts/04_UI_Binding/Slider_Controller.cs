@@ -19,15 +19,16 @@ public class Slider_Controller : MonoBehaviour
         }
     }
 
+    // 参数类型（通过LightHandlerManager动态设置）
     public Slider_Light_Channel.LightParameterType parameterType;
 
-    [Header("Configuration")]
-    [SerializeField] private SliderParameterConfig config;
-    [SerializeField] private SliderParameterConfig.InteractionMode currentMode = SliderParameterConfig.InteractionMode.Training;
+    // 配置文件和模式（通过LightHandlerManager动态注入，不需要在Inspector中配置）
+    private SliderParameterConfig config;
+    private SliderParameterConfig.InteractionMode currentMode = SliderParameterConfig.InteractionMode.Training;
 
-    [Header("Value Range Validation")]
-    [SerializeField, Range(0f, 1f)] private float optimalValue = 0.5f;
-    [SerializeField, Range(0f, 1f)] private float rangeValue = 0.1f;
+    // 参数值（从config加载，不需要手动配置）
+    private float optimalValue = 0.5f;
+    private float rangeValue = 0.1f;
 
     [Header("Label Reference")]
     [SerializeField] private TextMeshProUGUI targetLabel;
