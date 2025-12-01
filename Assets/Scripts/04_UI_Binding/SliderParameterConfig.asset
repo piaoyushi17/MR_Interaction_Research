@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f581babc1ccfa104ab8b7190e9856af0, type: 3}
+  m_Name: SliderParameterConfig
+  m_EditorClassIdentifier: Assembly-CSharp::SliderParameterConfig
+  modeConfigs:
+  - mode: 0
+    parameterGroups:
+    - parameters:
+      - parameterType: 0
+        optimalValue: 0.7
+        rangeValue: 0.15
+      - parameterType: 1
+        optimalValue: 0.6
+        rangeValue: 0.2
+    - parameters:
+      - parameterType: 2
+        optimalValue: 0.4
+        rangeValue: 0.15
+      - parameterType: 0
+        optimalValue: 0.65
+        rangeValue: 0.1
+    - parameters:
+      - parameterType: 1
+        optimalValue: 0.55
+        rangeValue: 0.18
+      - parameterType: 2
+        optimalValue: 0.35
+        rangeValue: 0.12
+  - mode: 1
+    parameterGroups:
+    - parameters:
+      - parameterType: 0
+        optimalValue: 0.8
+        rangeValue: 0.1
+      - parameterType: 1
+        optimalValue: 0.7
+        rangeValue: 0.15
+    - parameters:
+      - parameterType: 0
+        optimalValue: 0.5
+        rangeValue: 0.15
+      - parameterType: 2
+        optimalValue: 0.75
+        rangeValue: 0.12
+    - parameters:
+      - parameterType: 0
+        optimalValue: 0.65
+        rangeValue: 0.18
+      - parameterType: 3
+        optimalValue: 0.45
+        rangeValue: 0.13
+  - mode: 2
+    parameterGroups:
+    - parameters:
+      - parameterType: 0
+        optimalValue: 0.75
+        rangeValue: 0.12
+      - parameterType: 1
+        optimalValue: 0.65
+        rangeValue: 0.18
+    - parameters:
+      - parameterType: 2
+        optimalValue: 0.45
+        rangeValue: 0.12
+      - parameterType: 0
+        optimalValue: 0.7
+        rangeValue: 0.15
+    - parameters:
+      - parameterType: 1
+        optimalValue: 0.6
+        rangeValue: 0.2
+      - parameterType: 2
+        optimalValue: 0.4
+        rangeValue: 0.15
+  - mode: 3
+    parameterGroups:
+    - parameters:
+      - parameterType: 0
+        optimalValue: 0.65
+        rangeValue: 0.2
+      - parameterType: 1
+        optimalValue: 0.55
+        rangeValue: 0.25
+    - parameters:
+      - parameterType: 2
+        optimalValue: 0.35
+        rangeValue: 0.2
+      - parameterType: 0
+        optimalValue: 0.6
+        rangeValue: 0.18
+    - parameters:
+      - parameterType: 1
+        optimalValue: 0.5
+        rangeValue: 0.22
+      - parameterType: 2
+        optimalValue: 0.3
+        rangeValue: 0.18

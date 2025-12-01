@@ -21,6 +21,10 @@ public class Slider_Controller : MonoBehaviour
 
     public Slider_Light_Channel.LightParameterType parameterType;
 
+    [Header("Configuration")]
+    [SerializeField] private SliderParameterConfig config;
+    [SerializeField] private SliderParameterConfig.InteractionMode currentMode = SliderParameterConfig.InteractionMode.Training;
+
     [Header("Value Range Validation")]
     [SerializeField, Range(0f, 1f)] private float optimalValue = 0.5f;
     [SerializeField, Range(0f, 1f)] private float rangeValue = 0.1f;
@@ -65,11 +69,50 @@ public class Slider_Controller : MonoBehaviour
 
     private void Start()
     {
+        // 从配置文件加载参数
+        LoadParametersFromConfig();
+
         // 初始化时更新一次label颜色
         if (_slider != null)
         {
             UpdateLabelColor(_slider.value);
         }
+    }
+
+    /// <summary>
+    /// 从配置文件加载当前模式下的参数
+    /// </summary>
+    public void LoadParametersFromConfig()
+    {
+        if (config == null)
+        {
+            Debug.LogWarning($"[Slider_Controller] No config assigned for {gameObject.name}, using default values");
+            return;
+        }
+
+        SliderParameterConfig.ParameterSettings settings = config.GetParameterSettings(currentMode, parameterType);
+        if (settings != null)
+        {
+            optimalValue = settings.optimalValue;
+            rangeValue = settings.rangeValue;
+            Debug.Log($"[Slider_Controller] Loaded config for {gameObject.name}: Type={parameterType}, Mode={currentMode}, Optimal={optimalValue}, Range={rangeValue}");
+
+            // 重新更新label颜色
+            if (_slider != null)
+            {
+                UpdateLabelColor(_slider.value);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 切换模式并重新加载配置
+    /// </summary>
+    public void SetMode(SliderParameterConfig.InteractionMode newMode)
+    {
+        currentMode = newMode;
+        Debug.Log($"[Slider_Controller] Mode changed to {newMode} for {gameObject.name}");
+        LoadParametersFromConfig();
     }
 
     private void OnDestroy()
