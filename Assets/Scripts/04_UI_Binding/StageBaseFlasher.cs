@@ -7,10 +7,11 @@ using UnityEngine;
 [RequireComponent(typeof(Renderer))]
 public class StageBaseFlasher : MonoBehaviour
 {
-    [Header("Flash Settings")]
-    [Tooltip("闪烁间隔（秒）")]
-    [SerializeField] private float flashInterval = 3f;
+    [Header("Event Channel")]
+    [Tooltip("舞台闪光事件通道")]
+    [SerializeField] private StageFlashEventChannel eventChannel;
 
+    [Header("Flash Settings")]
     [Tooltip("渐变恢复时间（秒）")]
     [SerializeField] private float fadeDuration = 0.5f;
 
@@ -23,9 +24,6 @@ public class StageBaseFlasher : MonoBehaviour
     [Tooltip("发光强度")]
     [SerializeField] private float emissionIntensity = 2f;
 
-    // 当前是否闪烁正确颜色
-    private bool _isCorrectColor = true;
-
     private Renderer _renderer;
     private Material _material;
 
@@ -33,6 +31,9 @@ public class StageBaseFlasher : MonoBehaviour
     private Color _originalColor;
     private Color _originalEmissionColor;
     private bool _hasEmission;
+
+    // 当前正在执行的闪烁协程
+    private Coroutine _currentFlashCoroutine;
 
     private void Awake()
     {
@@ -54,54 +55,91 @@ public class StageBaseFlasher : MonoBehaviour
             _originalEmissionColor = _material.GetColor("_EmissionColor");
         }
 
-        Debug.Log($"[StageBaseFlasher] Initialized. Original color: {_originalColor}, Has emission: {_hasEmission}");
+        // 订阅事件通道
+        if (eventChannel != null)
+        {
+            eventChannel.OnFlashColorChanged += OnFlashColorReceived;
+            Debug.Log($"[StageBaseFlasher] Subscribed to event channel");
+        }
+        else
+        {
+            Debug.LogWarning($"[StageBaseFlasher] No event channel assigned!");
+        }
 
-        // 开始闪烁循环
-        StartCoroutine(FlashRoutine());
+        Debug.Log($"[StageBaseFlasher] Initialized. Original color: {_originalColor}, Has emission: {_hasEmission}");
     }
 
     /// <summary>
-    /// 闪烁循环协程
+    /// 接收闪光颜色事件
     /// </summary>
-    private IEnumerator FlashRoutine()
+    private void OnFlashColorReceived(StageFlashEventChannel.FlashColorType colorType)
     {
-        while (true)
+        switch (colorType)
         {
-            // 等待指定间隔
-            yield return new WaitForSeconds(flashInterval);
-
-            // 执行一次闪烁
-            yield return StartCoroutine(FlashOnce());
+            case StageFlashEventChannel.FlashColorType.Correct:
+                TriggerCorrectFlash();
+                break;
+            case StageFlashEventChannel.FlashColorType.Fault:
+                TriggerFaultFlash();
+                break;
         }
+    }
+
+    /// <summary>
+    /// 触发正确颜色（绿色）闪烁
+    /// </summary>
+    public void TriggerCorrectFlash()
+    {
+        TriggerFlash(correctColor, "correct (green)");
+    }
+
+    /// <summary>
+    /// 触发错误颜色（红色）闪烁
+    /// </summary>
+    public void TriggerFaultFlash()
+    {
+        TriggerFlash(faultColor, "fault (red)");
+    }
+
+    /// <summary>
+    /// 触发闪烁（可以打断之前的闪烁）
+    /// </summary>
+    private void TriggerFlash(Color flashColor, string colorName)
+    {
+        // 如果有正在执行的闪烁，先停止它
+        if (_currentFlashCoroutine != null)
+        {
+            StopCoroutine(_currentFlashCoroutine);
+            Debug.Log($"[StageBaseFlasher] Interrupted previous flash");
+        }
+
+        // 开始新的闪烁
+        _currentFlashCoroutine = StartCoroutine(FlashOnce(flashColor, colorName));
     }
 
     /// <summary>
     /// 执行一次闪烁效果
     /// </summary>
-    private IEnumerator FlashOnce()
+    private IEnumerator FlashOnce(Color flashColor, string colorName)
     {
-        // 选择当前要闪烁的颜色
-        Color currentFlashColor = _isCorrectColor ? correctColor : faultColor;
-        string colorName = _isCorrectColor ? "green (correct)" : "red (fault)";
-
         Debug.Log($"[StageBaseFlasher] Flash started with {colorName} color");
 
-        // 瞬间变成当前颜色
-        _material.color = currentFlashColor;
+        // 瞬间变成指定颜色
+        _material.color = flashColor;
 
         if (_hasEmission)
         {
-            // 启用Emission并设置为当前颜色
+            // 启用Emission并设置为指定颜色
             _material.EnableKeyword("_EMISSION");
-            Color emissionColor = currentFlashColor * emissionIntensity;
+            Color emissionColor = flashColor * emissionIntensity;
             _material.SetColor("_EmissionColor", emissionColor);
             DynamicGI.SetEmissive(_renderer, emissionColor);
         }
 
         // 渐变恢复
         float elapsedTime = 0f;
-        Color startColor = currentFlashColor;
-        Color startEmission = _hasEmission ? currentFlashColor * emissionIntensity : Color.black;
+        Color startColor = flashColor;
+        Color startEmission = _hasEmission ? flashColor * emissionIntensity : Color.black;
 
         while (elapsedTime < fadeDuration)
         {
@@ -129,14 +167,21 @@ public class StageBaseFlasher : MonoBehaviour
             DynamicGI.SetEmissive(_renderer, _originalEmissionColor);
         }
 
-        // 切换到下一个颜色
-        _isCorrectColor = !_isCorrectColor;
+        // 清除协程引用
+        _currentFlashCoroutine = null;
 
         Debug.Log("[StageBaseFlasher] Flash completed, restored to original state");
     }
 
     private void OnDestroy()
     {
+        // 取消订阅事件通道
+        if (eventChannel != null)
+        {
+            eventChannel.OnFlashColorChanged -= OnFlashColorReceived;
+            Debug.Log($"[StageBaseFlasher] Unsubscribed from event channel");
+        }
+
         // 清理材质实例
         if (_material != null)
         {

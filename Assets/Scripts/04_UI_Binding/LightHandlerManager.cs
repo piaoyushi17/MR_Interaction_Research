@@ -14,6 +14,10 @@ public class LightHandlerManager : MonoBehaviour
     [Tooltip("Slider_Panel 的 Prefab")]
     public GameObject sliderPanelPrefab;
 
+    [Header("Event Channel")]
+    [Tooltip("舞台闪光事件通道")]
+    public StageFlashEventChannel stageFlashEventChannel;
+
     // 已经吸附的 handler 集合
     private readonly HashSet<LightHandlerSnapToAnchor> snappedHandlers = new();
 
@@ -262,6 +266,14 @@ public class LightHandlerManager : MonoBehaviour
             if (modeField != null)
             {
                 modeField.SetValue(sliderController, currentMode);
+            }
+
+            // 设置事件通道
+            var eventChannelField = typeof(Slider_Controller).GetField("stageFlashEventChannel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (eventChannelField != null && stageFlashEventChannel != null)
+            {
+                eventChannelField.SetValue(sliderController, stageFlashEventChannel);
+                Debug.Log($"[LightHandlerManager] Injected event channel to slider");
             }
 
             // 加载配置参数

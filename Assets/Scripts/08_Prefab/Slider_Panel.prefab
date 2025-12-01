@@ -549,6 +549,10 @@ PrefabInstance:
       propertyPath: optimalValue
       value: 0.3
       objectReference: {fileID: 0}
+    - target: {fileID: 4968429732070000728, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
+      propertyPath: stageFlashEventChannel
+      value: 
+      objectReference: {fileID: 11400000, guid: 7492989de228735478e8862a5d9476f1, type: 2}
     - target: {fileID: 5883315695868716376, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
       propertyPath: m_Name
       value: Intensity_Slider
@@ -695,6 +699,10 @@ PrefabInstance:
       propertyPath: parameterType
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4968429732070000728, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
+      propertyPath: stageFlashEventChannel
+      value: 
+      objectReference: {fileID: 11400000, guid: 7492989de228735478e8862a5d9476f1, type: 2}
     - target: {fileID: 5883315695868716376, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
       propertyPath: m_Name
       value: Range_Slider

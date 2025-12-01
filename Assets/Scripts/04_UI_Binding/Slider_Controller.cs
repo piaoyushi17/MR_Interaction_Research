@@ -38,8 +38,15 @@ public class Slider_Controller : MonoBehaviour
     [SerializeField] private Color inRangeColor = Color.green;
     [SerializeField] private Color outOfRangeColor = Color.red;
 
+    [Header("Stage Flash Event Channel")]
+    [SerializeField] private StageFlashEventChannel stageFlashEventChannel;
+
     // 标记是否已经第一次进入有效范围
     private bool hasEnteredRangeOnce = false;
+
+    // 记录上一次的label颜色状态（用于检测颜色变化）
+    private enum LabelColorState { Initial, InRange, OutOfRange }
+    private LabelColorState _lastColorState = LabelColorState.Initial;
 
 
 
@@ -66,17 +73,46 @@ public class Slider_Controller : MonoBehaviour
             Debug.Log($"[Slider_Controller] {gameObject.name} entered valid range for the first time");
         }
 
-        // 根据是否已经进入过范围来决定颜色
+        // 确定新的颜色状态
+        LabelColorState newColorState;
         if (!hasEnteredRangeOnce)
         {
-            // 还没进入过范围，保持初始白色
+            newColorState = LabelColorState.Initial;
             targetLabel.color = initialColor;
         }
         else
         {
-            // 已经进入过范围，开始使用红绿逻辑
-            targetLabel.color = isInRange ? inRangeColor : outOfRangeColor;
+            if (isInRange)
+            {
+                newColorState = LabelColorState.InRange;
+                targetLabel.color = inRangeColor;
+            }
+            else
+            {
+                newColorState = LabelColorState.OutOfRange;
+                targetLabel.color = outOfRangeColor;
+            }
         }
+
+        // 检测颜色状态变化，广播闪光事件
+        if (newColorState != _lastColorState && stageFlashEventChannel != null)
+        {
+            if (newColorState == LabelColorState.InRange)
+            {
+                // 变为绿色，广播绿色闪光事件
+                stageFlashEventChannel.BroadcastFlashColor(StageFlashEventChannel.FlashColorType.Correct);
+                Debug.Log($"[Slider_Controller] {gameObject.name} broadcast correct (green) flash event");
+            }
+            else if (newColorState == LabelColorState.OutOfRange)
+            {
+                // 变为红色，广播红色闪光事件
+                stageFlashEventChannel.BroadcastFlashColor(StageFlashEventChannel.FlashColorType.Fault);
+                Debug.Log($"[Slider_Controller] {gameObject.name} broadcast fault (red) flash event");
+            }
+        }
+
+        // 更新状态
+        _lastColorState = newColorState;
     }
 
 
