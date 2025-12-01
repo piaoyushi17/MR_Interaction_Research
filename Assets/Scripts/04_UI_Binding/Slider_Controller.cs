@@ -34,8 +34,12 @@ public class Slider_Controller : MonoBehaviour
     [SerializeField] private TextMeshProUGUI targetLabel;
 
     [Header("Validation Colors")]
+    [SerializeField] private Color initialColor = Color.white;
     [SerializeField] private Color inRangeColor = Color.green;
     [SerializeField] private Color outOfRangeColor = Color.red;
+
+    // 标记是否已经第一次进入有效范围
+    private bool hasEnteredRangeOnce = false;
 
 
 
@@ -54,7 +58,25 @@ public class Slider_Controller : MonoBehaviour
         float upperBound = Mathf.Clamp01(optimalValue + rangeValue);
 
         bool isInRange = value >= lowerBound && value <= upperBound;
-        targetLabel.color = isInRange ? inRangeColor : outOfRangeColor;
+
+        // 如果第一次进入有效范围，标记已进入
+        if (isInRange && !hasEnteredRangeOnce)
+        {
+            hasEnteredRangeOnce = true;
+            Debug.Log($"[Slider_Controller] {gameObject.name} entered valid range for the first time");
+        }
+
+        // 根据是否已经进入过范围来决定颜色
+        if (!hasEnteredRangeOnce)
+        {
+            // 还没进入过范围，保持初始白色
+            targetLabel.color = initialColor;
+        }
+        else
+        {
+            // 已经进入过范围，开始使用红绿逻辑
+            targetLabel.color = isInRange ? inRangeColor : outOfRangeColor;
+        }
     }
 
 
@@ -73,10 +95,11 @@ public class Slider_Controller : MonoBehaviour
         // 从配置文件加载参数
         LoadParametersFromConfig();
 
-        // 初始化时更新一次label颜色
-        if (_slider != null)
+        // 设置初始白色
+        if (targetLabel != null)
         {
-            UpdateLabelColor(_slider.value);
+            targetLabel.color = initialColor;
+            Debug.Log($"[Slider_Controller] {gameObject.name} label initialized to white color");
         }
     }
 
@@ -97,12 +120,6 @@ public class Slider_Controller : MonoBehaviour
             optimalValue = settings.optimalValue;
             rangeValue = settings.rangeValue;
             Debug.Log($"[Slider_Controller] Loaded config for {gameObject.name}: Type={parameterType}, Mode={currentMode}, Optimal={optimalValue}, Range={rangeValue}");
-
-            // 重新更新label颜色
-            if (_slider != null)
-            {
-                UpdateLabelColor(_slider.value);
-            }
         }
     }
 
