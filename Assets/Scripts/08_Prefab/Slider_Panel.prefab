@@ -381,7 +381,7 @@ GameObject:
   - component: {fileID: 4084642348222772466}
   - component: {fileID: 1947107737243773116}
   m_Layer: 0
-  m_Name: Text (TMP)
+  m_Name: label0
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -525,6 +525,18 @@ PrefabInstance:
       propertyPath: m_AnchorMin.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4968429732070000728, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
+      propertyPath: rangeValue
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4968429732070000728, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
+      propertyPath: targetLabel
+      value: 
+      objectReference: {fileID: 1947107737243773116}
+    - target: {fileID: 4968429732070000728, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
+      propertyPath: optimalValue
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 5883315695868716376, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
       propertyPath: m_Name
       value: Intensity_Slider
@@ -646,6 +658,14 @@ PrefabInstance:
     - target: {fileID: 2441901632675300712, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
       propertyPath: m_AnchorMin.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4968429732070000728, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
+      propertyPath: targetLabel
+      value: 
+      objectReference: {fileID: 8141937050127438699}
+    - target: {fileID: 4968429732070000728, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
+      propertyPath: optimalValue
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 4968429732070000728, guid: 6d0c6030b3ddc8f4e80293e315616e17, type: 3}
       propertyPath: parameterType
