@@ -166,7 +166,7 @@ public class LightHandlerManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 根据handler索引配置slider的参数类型和label文字
+    /// 根据handler索引和配置文件配置slider的参数类型和label文字
     /// </summary>
     private void ConfigureSliderParameters(Slider_Controller[] sliderControllers, int handlerIndex)
     {
@@ -176,40 +176,102 @@ public class LightHandlerManager : MonoBehaviour
             return;
         }
 
-        // 根据handler索引设置不同的参数组合
-        switch (handlerIndex)
+        // 从GameManager获取当前模式和配置文件
+        SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
+        SliderParameterConfig config = GameManager.Instance.GetParameterConfig();
+
+        if (config == null)
         {
-            case 0: // anchor0: Intensity, OutterAngle
-                ConfigureSlider(sliderControllers[0], Slider_Light_Channel.LightParameterType.Intensity, "Intensity");
-                ConfigureSlider(sliderControllers[1], Slider_Light_Channel.LightParameterType.OutterAngle, "OutterAngle");
-                Debug.Log("[LightHandlerManager] Handler 0: Configured sliders for Intensity and OutterAngle");
-                break;
-
-            case 1: // anchor1: Intensity, InnerAngle
-                ConfigureSlider(sliderControllers[0], Slider_Light_Channel.LightParameterType.Intensity, "Intensity");
-                ConfigureSlider(sliderControllers[1], Slider_Light_Channel.LightParameterType.InnerAngle, "InnerAngle");
-                Debug.Log("[LightHandlerManager] Handler 1: Configured sliders for Intensity and InnerAngle");
-                break;
-
-            case 2: // anchor2: Intensity, ShadowStrength
-                ConfigureSlider(sliderControllers[0], Slider_Light_Channel.LightParameterType.Intensity, "Intensity");
-                ConfigureSlider(sliderControllers[1], Slider_Light_Channel.LightParameterType.ShadowStrength, "ShadowStrength");
-                Debug.Log("[LightHandlerManager] Handler 2: Configured sliders for Intensity and ShadowStrength");
-                break;
-
-            default:
-                Debug.LogWarning($"[LightHandlerManager] Unknown handler index: {handlerIndex}");
-                break;
+            Debug.LogWarning("[LightHandlerManager] No parameter config found, using default configuration");
+            return;
         }
+
+        // 获取当前模式的配置
+        SliderParameterConfig.ModeConfig modeConfig = config.GetModeConfig(currentMode);
+        if (modeConfig == null)
+        {
+            Debug.LogWarning($"[LightHandlerManager] No config found for mode {currentMode}");
+            return;
+        }
+
+        // 确保handler索引在范围内
+        if (handlerIndex < 0 || handlerIndex >= modeConfig.parameterGroups.Count)
+        {
+            Debug.LogWarning($"[LightHandlerManager] Handler index {handlerIndex} out of range for parameter groups");
+            return;
+        }
+
+        // 获取对应的参数组
+        SliderParameterConfig.ParameterGroup paramGroup = modeConfig.parameterGroups[handlerIndex];
+
+        if (paramGroup.parameters.Count < 2)
+        {
+            Debug.LogWarning($"[LightHandlerManager] Parameter group {handlerIndex} has less than 2 parameters");
+            return;
+        }
+
+        // 配置第一个slider
+        SliderParameterConfig.ParameterSettings param1 = paramGroup.parameters[0];
+        ConfigureSlider(sliderControllers[0], param1.parameterType, GetLabelKey(param1.parameterType));
+
+        // 配置第二个slider
+        SliderParameterConfig.ParameterSettings param2 = paramGroup.parameters[1];
+        ConfigureSlider(sliderControllers[1], param2.parameterType, GetLabelKey(param2.parameterType));
+
+        Debug.Log($"[LightHandlerManager] Handler {handlerIndex}: Configured sliders for {param1.parameterType} and {param2.parameterType}");
     }
 
     /// <summary>
-    /// 配置单个slider的参数类型和label文字
+    /// 根据参数类型获取对应的label key
+    /// </summary>
+    private string GetLabelKey(Slider_Light_Channel.LightParameterType parameterType)
+    {
+        return parameterType switch
+        {
+            Slider_Light_Channel.LightParameterType.Intensity => "Intensity",
+            Slider_Light_Channel.LightParameterType.OutterAngle => "OutterAngle",
+            Slider_Light_Channel.LightParameterType.InnerAngle => "InnerAngle",
+            Slider_Light_Channel.LightParameterType.ShadowStrength => "ShadowStrength",
+            _ => parameterType.ToString()
+        };
+    }
+
+    /// <summary>
+    /// 配置单个slider的参数类型、label文字和配置参数
     /// </summary>
     private void ConfigureSlider(Slider_Controller sliderController, Slider_Light_Channel.LightParameterType parameterType, string labelKey)
     {
         // 设置参数类型
         sliderController.parameterType = parameterType;
+
+        // 从GameManager获取当前模式和配置文件
+        SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
+        SliderParameterConfig config = GameManager.Instance.GetParameterConfig();
+
+        if (config != null)
+        {
+            // 使用反射设置config字段（因为它是private）
+            var configField = typeof(Slider_Controller).GetField("config", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (configField != null)
+            {
+                configField.SetValue(sliderController, config);
+            }
+
+            // 设置当前模式
+            var modeField = typeof(Slider_Controller).GetField("currentMode", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (modeField != null)
+            {
+                modeField.SetValue(sliderController, currentMode);
+            }
+
+            // 加载配置参数
+            sliderController.LoadParametersFromConfig();
+            Debug.Log($"[LightHandlerManager] Configured slider for {parameterType} in mode {currentMode}");
+        }
+        else
+        {
+            Debug.LogWarning("[LightHandlerManager] No parameter config assigned in GameManager");
+        }
 
         // 查找同级的label1对象
         Transform label1 = sliderController.transform.parent?.Find("label1");
