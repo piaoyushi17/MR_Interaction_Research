@@ -1034,6 +1034,7 @@ GameObject:
   - component: {fileID: 280176127}
   - component: {fileID: 280176126}
   - component: {fileID: 280176125}
+  - component: {fileID: 280176128}
   m_Layer: 0
   m_Name: stage_base
   m_TagString: Untagged
@@ -1104,7 +1105,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 360f1e1ade8ff0943a10501788cbe6d1, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1135,6 +1136,23 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 280176123}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &280176128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 280176123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ef5b1a6e9509547b5c10cd8f31a1ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageBaseFlasher
+  flashInterval: 3
+  fadeDuration: 0.5
+  correctColor: {r: 0.31132066, g: 1, b: 0.9108768, a: 1}
+  faultColor: {r: 0.96962345, g: 0.34276712, b: 1, a: 1}
+  emissionIntensity: 2
 --- !u!1 &335634080
 GameObject:
   m_ObjectHideFlags: 0
