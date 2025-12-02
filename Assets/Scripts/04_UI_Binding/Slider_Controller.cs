@@ -22,6 +22,9 @@ public class Slider_Controller : MonoBehaviour
     // 参数类型（通过LightHandlerManager动态设置）
     public Slider_Light_Channel.LightParameterType parameterType;
 
+    // Handler 序号（通过LightHandlerManager动态设置）
+    public int handlerIndex = -1;
+
     // 配置文件和模式（通过LightHandlerManager动态注入，不需要在Inspector中配置）
     private SliderParameterConfig config;
     private SliderParameterConfig.InteractionMode currentMode = SliderParameterConfig.InteractionMode.Training;
@@ -55,6 +58,32 @@ public class Slider_Controller : MonoBehaviour
     {
         sliderLightChannel.SendChannelMessage(parameterType, value);
         UpdateLabelColor(value);
+
+        // 记录数据到 CSV
+        LogSliderData(value);
+    }
+
+    private void LogSliderData(float value)
+    {
+        // 计算是否在有效范围内
+        float lowerBound = Mathf.Clamp01(optimalValue - rangeValue);
+        float upperBound = Mathf.Clamp01(optimalValue + rangeValue);
+        bool isInRange = value >= lowerBound && value <= upperBound;
+
+        // 获取当前输入模式
+        string inputMode = GameManager.Instance.GetCurrentMode().ToString();
+
+        // 记录到 DataLogger
+        DataLogger.Instance.LogSliderData(
+            frameNumber: Time.frameCount,
+            sliderValue: value,
+            sliderType: parameterType.ToString(),
+            inputMode: inputMode,
+            handlerIndex: handlerIndex,
+            optimalValue: optimalValue,
+            rangeValue: rangeValue,
+            isInRange: isInRange
+        );
     }
 
     private void UpdateLabelColor(float value)

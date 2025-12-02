@@ -167,6 +167,11 @@ public class LightHandlerManager : MonoBehaviour
 
         // 为这个handler创建独立的通道，实现slider和light的一对一绑定
         BindSliderToLight(sliderPanelInstance, firstHandler);
+
+        // 开始记录这个 handler 的数据
+        string currentMode = GameManager.Instance.GetCurrentMode().ToString();
+        DataLogger.Instance.StartRecording(currentHandlerIndex, currentMode);
+        Debug.Log($"[LightHandlerManager] Started recording for handler {currentHandlerIndex} in mode {currentMode}");
     }
 
     /// <summary>
@@ -216,11 +221,11 @@ public class LightHandlerManager : MonoBehaviour
 
         // 配置第一个slider
         SliderParameterConfig.ParameterSettings param1 = paramGroup.parameters[0];
-        ConfigureSlider(sliderControllers[0], param1.parameterType, GetLabelKey(param1.parameterType));
+        ConfigureSlider(sliderControllers[0], param1.parameterType, GetLabelKey(param1.parameterType), handlerIndex);
 
         // 配置第二个slider
         SliderParameterConfig.ParameterSettings param2 = paramGroup.parameters[1];
-        ConfigureSlider(sliderControllers[1], param2.parameterType, GetLabelKey(param2.parameterType));
+        ConfigureSlider(sliderControllers[1], param2.parameterType, GetLabelKey(param2.parameterType), handlerIndex);
 
         Debug.Log($"[LightHandlerManager] Handler {handlerIndex}: Configured sliders for {param1.parameterType} and {param2.parameterType}");
     }
@@ -243,10 +248,13 @@ public class LightHandlerManager : MonoBehaviour
     /// <summary>
     /// 配置单个slider的参数类型、label文字和配置参数
     /// </summary>
-    private void ConfigureSlider(Slider_Controller sliderController, Slider_Light_Channel.LightParameterType parameterType, string labelKey)
+    private void ConfigureSlider(Slider_Controller sliderController, Slider_Light_Channel.LightParameterType parameterType, string labelKey, int handlerIndex)
     {
         // 设置参数类型
         sliderController.parameterType = parameterType;
+
+        // 设置 handler 序号
+        sliderController.handlerIndex = handlerIndex;
 
         // 从GameManager获取当前模式和配置文件
         SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();

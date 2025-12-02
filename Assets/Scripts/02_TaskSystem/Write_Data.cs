@@ -6,7 +6,7 @@ public class Write_Data : MonoBehaviour
     {
         Debug.Log("Write_Data Button Clicked!");
 
-        // 通过单例创建 CSV 文件
-        DataLogger.Instance.CreateCSV("a");
+        // 停止记录并保存数据到 CSV 文件
+        DataLogger.Instance.StopRecordingAndSave();
     }
 }
