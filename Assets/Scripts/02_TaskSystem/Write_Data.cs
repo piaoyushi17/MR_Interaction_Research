@@ -6,7 +6,7 @@ public class Write_Data : MonoBehaviour
     {
         Debug.Log("Write_Data Button Clicked!");
 
-        // 查找 LightHandlerManager 并销毁panel同时保存数据
+        // 查找 LightHandlerManager 并通过事件通道销毁panel并保存数据
         LightHandlerManager manager = FindFirstObjectByType<LightHandlerManager>();
         if (manager != null)
         {
@@ -14,9 +14,7 @@ public class Write_Data : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("[Write_Data] LightHandlerManager not found!");
-            // 即使找不到manager，也尝试保存数据
-            DataLogger.Instance.StopRecordingAndSave();
+            Debug.LogError("[Write_Data] LightHandlerManager not found! Cannot save data. Please check scene setup.");
         }
     }
 }

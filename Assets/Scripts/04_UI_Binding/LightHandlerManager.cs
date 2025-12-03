@@ -14,9 +14,15 @@ public class LightHandlerManager : MonoBehaviour
     [Tooltip("Slider_Panel 的 Prefab")]
     public GameObject sliderPanelPrefab;
 
-    [Header("Event Channel")]
+    [Header("Event Channels")]
     [Tooltip("舞台闪光事件通道")]
     public StageFlashEventChannel stageFlashEventChannel;
+
+    [Tooltip("Panel 生命周期事件通道")]
+    public PanelLifecycleEventChannel panelLifecycleEventChannel;
+
+    [Tooltip("Slider 数据记录事件通道")]
+    public SliderDataEventChannel sliderDataEventChannel;
 
     // 已经吸附的 handler 集合
     private readonly HashSet<LightHandlerSnapToAnchor> snappedHandlers = new();
@@ -50,25 +56,28 @@ public class LightHandlerManager : MonoBehaviour
             }
         }
 
-        // 如果还有panel存在，保存数据
-        if (sliderPanelInstance != null)
+        // 如果还有panel存在，广播销毁事件以保存数据
+        if (sliderPanelInstance != null && panelLifecycleEventChannel != null)
         {
-            Debug.Log("[LightHandlerManager] OnDisable: Saving data before disable");
-            DataLogger.Instance.StopRecordingAndSave();
+            Debug.Log("[LightHandlerManager] OnDisable: Broadcasting panel destroyed event");
+            panelLifecycleEventChannel.BroadcastPanelDestroyed();
         }
     }
 
     /// <summary>
-    /// 销毁当前panel并保存数据（在点击create button时调用）
+    /// 销毁当前panel并广播销毁事件（在点击create button时调用）
     /// </summary>
     public void DestroyCurrentPanelAndSaveData()
     {
         if (sliderPanelInstance != null)
         {
-            Debug.Log("[LightHandlerManager] Destroying current panel and saving data");
+            Debug.Log("[LightHandlerManager] Destroying current panel and broadcasting destroy event");
 
-            // 停止记录并保存数据
-            DataLogger.Instance.StopRecordingAndSave();
+            // 广播 panel 销毁事件
+            if (panelLifecycleEventChannel != null)
+            {
+                panelLifecycleEventChannel.BroadcastPanelDestroyed();
+            }
 
             Destroy(sliderPanelInstance);
             sliderPanelInstance = null;
@@ -184,10 +193,12 @@ public class LightHandlerManager : MonoBehaviour
         // 为这个handler创建独立的通道，实现slider和light的一对一绑定
         BindSliderToLight(sliderPanelInstance, firstHandler);
 
-        // 开始记录这个 handler 的数据
-        string currentMode = GameManager.Instance.GetCurrentMode().ToString();
-        DataLogger.Instance.StartRecording(currentHandlerIndex, currentMode);
-        Debug.Log($"[LightHandlerManager] Started recording for handler {currentHandlerIndex} in mode {currentMode}");
+        // 广播 panel 创建事件，DataLogger 会订阅并开始记录
+        if (panelLifecycleEventChannel != null)
+        {
+            string currentMode = GameManager.Instance.GetCurrentMode().ToString();
+            panelLifecycleEventChannel.BroadcastPanelCreated(currentHandlerIndex, currentMode);
+        }
     }
 
     /// <summary>
@@ -292,12 +303,20 @@ public class LightHandlerManager : MonoBehaviour
                 modeField.SetValue(sliderController, currentMode);
             }
 
-            // 设置事件通道
-            var eventChannelField = typeof(Slider_Controller).GetField("stageFlashEventChannel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (eventChannelField != null && stageFlashEventChannel != null)
+            // 设置舞台闪光事件通道
+            var stageFlashEventChannelField = typeof(Slider_Controller).GetField("stageFlashEventChannel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (stageFlashEventChannelField != null && stageFlashEventChannel != null)
             {
-                eventChannelField.SetValue(sliderController, stageFlashEventChannel);
-                Debug.Log($"[LightHandlerManager] Injected event channel to slider");
+                stageFlashEventChannelField.SetValue(sliderController, stageFlashEventChannel);
+                Debug.Log($"[LightHandlerManager] Injected stage flash event channel to slider");
+            }
+
+            // 设置数据记录事件通道
+            var sliderDataEventChannelField = typeof(Slider_Controller).GetField("sliderDataEventChannel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            if (sliderDataEventChannelField != null && sliderDataEventChannel != null)
+            {
+                sliderDataEventChannelField.SetValue(sliderController, sliderDataEventChannel);
+                Debug.Log($"[LightHandlerManager] Injected slider data event channel to slider");
             }
 
             // 加载配置参数
@@ -429,8 +448,13 @@ public class LightHandlerManager : MonoBehaviour
 
         if (sliderPanelInstance != null)
         {
-            Debug.Log("[LightHandlerManager] ResetAllHandlers: Saving data before reset");
-            DataLogger.Instance.StopRecordingAndSave();
+            Debug.Log("[LightHandlerManager] ResetAllHandlers: Broadcasting panel destroyed event");
+
+            // 广播 panel 销毁事件
+            if (panelLifecycleEventChannel != null)
+            {
+                panelLifecycleEventChannel.BroadcastPanelDestroyed();
+            }
 
             Destroy(sliderPanelInstance);
             sliderPanelInstance = null;

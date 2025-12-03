@@ -41,8 +41,9 @@ public class Slider_Controller : MonoBehaviour
     [SerializeField] private Color inRangeColor = Color.green;
     [SerializeField] private Color outOfRangeColor = Color.red;
 
-    [Header("Stage Flash Event Channel")]
+    [Header("Event Channels")]
     [SerializeField] private StageFlashEventChannel stageFlashEventChannel;
+    [SerializeField] private SliderDataEventChannel sliderDataEventChannel;
 
     // 标记是否已经第一次进入有效范围
     private bool hasEnteredRangeOnce = false;
@@ -73,17 +74,20 @@ public class Slider_Controller : MonoBehaviour
         // 获取当前输入模式
         string inputMode = GameManager.Instance.GetCurrentMode().ToString();
 
-        // 记录到 DataLogger
-        DataLogger.Instance.LogSliderData(
-            frameNumber: Time.frameCount,
-            sliderValue: value,
-            sliderType: parameterType.ToString(),
-            inputMode: inputMode,
-            handlerIndex: handlerIndex,
-            optimalValue: optimalValue,
-            rangeValue: rangeValue,
-            isInRange: isInRange
-        );
+        // 通过事件通道广播数据变化
+        if (sliderDataEventChannel != null)
+        {
+            sliderDataEventChannel.BroadcastSliderData(
+                frameNumber: Time.frameCount,
+                sliderValue: value,
+                sliderType: parameterType.ToString(),
+                inputMode: inputMode,
+                handlerIndex: handlerIndex,
+                optimalValue: optimalValue,
+                rangeValue: rangeValue,
+                isInRange: isInRange
+            );
+        }
     }
 
     private void UpdateLabelColor(float value)

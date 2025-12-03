@@ -5,6 +5,10 @@ using System.Collections.Generic;
 
 public class DataLogger : MonoBehaviour
 {
+    [Header("Event Channels")]
+    [SerializeField] private PanelLifecycleEventChannel panelLifecycleEventChannel;
+    [SerializeField] private SliderDataEventChannel sliderDataEventChannel;
+
     private static DataLogger _instance;
     public static DataLogger Instance
     {
@@ -53,12 +57,81 @@ public class DataLogger : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
+    private void OnEnable()
+    {
+        // 订阅 Panel 生命周期事件
+        if (panelLifecycleEventChannel != null)
+        {
+            panelLifecycleEventChannel.OnPanelCreated += OnPanelCreatedHandler;
+            panelLifecycleEventChannel.OnPanelDestroyed += OnPanelDestroyedHandler;
+        }
+
+        // 订阅 Slider 数据变化事件
+        if (sliderDataEventChannel != null)
+        {
+            sliderDataEventChannel.OnSliderDataChanged += OnSliderDataChangedHandler;
+        }
+    }
+
+    private void OnDisable()
+    {
+        // 取消订阅 Panel 生命周期事件
+        if (panelLifecycleEventChannel != null)
+        {
+            panelLifecycleEventChannel.OnPanelCreated -= OnPanelCreatedHandler;
+            panelLifecycleEventChannel.OnPanelDestroyed -= OnPanelDestroyedHandler;
+        }
+
+        // 取消订阅 Slider 数据变化事件
+        if (sliderDataEventChannel != null)
+        {
+            sliderDataEventChannel.OnSliderDataChanged -= OnSliderDataChangedHandler;
+        }
+    }
+
+    // ========== 事件处理方法 ==========
+
     /// <summary>
-    /// 开始记录会话数据
+    /// Panel 创建事件处理
+    /// </summary>
+    private void OnPanelCreatedHandler(int handlerIndex, string mode)
+    {
+        StartRecording(handlerIndex, mode);
+    }
+
+    /// <summary>
+    /// Panel 销毁事件处理
+    /// </summary>
+    private void OnPanelDestroyedHandler()
+    {
+        StopRecordingAndSave();
+    }
+
+    /// <summary>
+    /// Slider 数据变化事件处理
+    /// </summary>
+    private void OnSliderDataChangedHandler(SliderDataEventChannel.SliderDataPayload payload)
+    {
+        LogSliderData(
+            payload.frameNumber,
+            payload.sliderValue,
+            payload.sliderType,
+            payload.inputMode,
+            payload.handlerIndex,
+            payload.optimalValue,
+            payload.rangeValue,
+            payload.isInRange
+        );
+    }
+
+    // ========== 内部记录方法 ==========
+
+    /// <summary>
+    /// 开始记录会话数据（内部方法，通过事件触发）
     /// </summary>
     /// <param name="handlerIndex">Handler 序号</param>
     /// <param name="mode">当前输入模式</param>
-    public void StartRecording(int handlerIndex, string mode)
+    private void StartRecording(int handlerIndex, string mode)
     {
         // 清空之前的缓存
         dataCache.Clear();
@@ -72,9 +145,9 @@ public class DataLogger : MonoBehaviour
     }
 
     /// <summary>
-    /// 记录 Slider 数据到内存缓存
+    /// 记录 Slider 数据到内存缓存（内部方法，通过事件触发）
     /// </summary>
-    public void LogSliderData(
+    private void LogSliderData(
         int frameNumber,
         float sliderValue,
         string sliderType,
@@ -107,10 +180,10 @@ public class DataLogger : MonoBehaviour
     }
 
     /// <summary>
-    /// 停止记录并保存数据到 CSV 文件
+    /// 停止记录并保存数据到 CSV 文件（内部方法，通过事件触发）
     /// 文件名格式：MM_dd_HHmmss_mode_x.csv
     /// </summary>
-    public void StopRecordingAndSave()
+    private void StopRecordingAndSave()
     {
         if (!isRecording)
         {

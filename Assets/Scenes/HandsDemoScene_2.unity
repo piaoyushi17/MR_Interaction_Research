@@ -2754,7 +2754,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LightHandlerManager
   lightHandlers: []
   sliderPanelPrefab: {fileID: 1371880652440190603, guid: cf48773ba7c46434da264f579c436822, type: 3}
-  stageFlashEventChannel: {fileID: 0}
+  stageFlashEventChannel: {fileID: 11400000, guid: 7492989de228735478e8862a5d9476f1, type: 2}
+  panelLifecycleEventChannel: {fileID: 11400000, guid: 9dea513acd7e2844a9fdc6d8e63d01f5, type: 2}
+  sliderDataEventChannel: {fileID: 11400000, guid: 94592502920a0754a9b1b825b48b6905, type: 2}
 --- !u!4 &655441892
 Transform:
   m_ObjectHideFlags: 0
@@ -3769,6 +3771,10 @@ PrefabInstance:
     - target: {fileID: 1740836209906728194, guid: cf48773ba7c46434da264f579c436822, type: 3}
       propertyPath: m_AnchorMin.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2234134214133625792, guid: cf48773ba7c46434da264f579c436822, type: 3}
+      propertyPath: m_Value
+      value: 0.587
       objectReference: {fileID: 0}
     - target: {fileID: 2824564666168706325, guid: cf48773ba7c46434da264f579c436822, type: 3}
       propertyPath: m_AnchorMax.x
@@ -6699,6 +6705,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0dbf3bd96074860458044813e2b593e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DataLogger
+  panelLifecycleEventChannel: {fileID: 11400000, guid: 9dea513acd7e2844a9fdc6d8e63d01f5, type: 2}
+  sliderDataEventChannel: {fileID: 11400000, guid: 94592502920a0754a9b1b825b48b6905, type: 2}
 --- !u!4 &1665341364
 Transform:
   m_ObjectHideFlags: 0
