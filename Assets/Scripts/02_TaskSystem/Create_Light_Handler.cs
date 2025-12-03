@@ -19,6 +19,9 @@ public class Create_Light_Handler : MonoBehaviour
             return;
         }
 
+        // 在创建新handler之前，先销毁旧panel并保存数据
+        manager.DestroyCurrentPanelAndSaveData();
+
         // 检查是否可以创建下一个 handler
         if (!manager.CanCreateNextHandler())
         {

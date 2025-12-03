@@ -49,6 +49,30 @@ public class LightHandlerManager : MonoBehaviour
                 handler.OnSnapCompleted -= OnHandlerSnapped;
             }
         }
+
+        // 如果还有panel存在，保存数据
+        if (sliderPanelInstance != null)
+        {
+            Debug.Log("[LightHandlerManager] OnDisable: Saving data before disable");
+            DataLogger.Instance.StopRecordingAndSave();
+        }
+    }
+
+    /// <summary>
+    /// 销毁当前panel并保存数据（在点击create button时调用）
+    /// </summary>
+    public void DestroyCurrentPanelAndSaveData()
+    {
+        if (sliderPanelInstance != null)
+        {
+            Debug.Log("[LightHandlerManager] Destroying current panel and saving data");
+
+            // 停止记录并保存数据
+            DataLogger.Instance.StopRecordingAndSave();
+
+            Destroy(sliderPanelInstance);
+            sliderPanelInstance = null;
+        }
     }
 
     /// <summary>
@@ -113,14 +137,6 @@ public class LightHandlerManager : MonoBehaviour
         snappedHandlers.Add(handler);
 
         Debug.Log($"[LightHandlerManager] Handler {handler.name} snapped. Total: {snappedHandlers.Count}");
-
-        // 销毁之前的 panel（如果存在）
-        if (sliderPanelInstance != null)
-        {
-            Debug.Log("[LightHandlerManager] Destroying previous panel");
-            Destroy(sliderPanelInstance);
-            sliderPanelInstance = null;
-        }
 
         // 创建新的 Slider_Panel
         if (sliderPanelPrefab != null)
@@ -413,6 +429,9 @@ public class LightHandlerManager : MonoBehaviour
 
         if (sliderPanelInstance != null)
         {
+            Debug.Log("[LightHandlerManager] ResetAllHandlers: Saving data before reset");
+            DataLogger.Instance.StopRecordingAndSave();
+
             Destroy(sliderPanelInstance);
             sliderPanelInstance = null;
         }
