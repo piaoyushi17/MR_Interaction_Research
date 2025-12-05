@@ -24,6 +24,13 @@ public class LightHandlerManager : MonoBehaviour
     [Tooltip("Slider 数据记录事件通道")]
     public SliderDataEventChannel sliderDataEventChannel;
 
+    [Header("Button References")]
+    [Tooltip("创建 Light Handler 的按钮")]
+    public GameObject lightHandlerCreateButton;
+
+    [Tooltip("Write Data 按钮")]
+    public GameObject writeDataButton;
+
     // 已经吸附的 handler 集合
     private readonly HashSet<LightHandlerSnapToAnchor> snappedHandlers = new();
 
@@ -32,6 +39,12 @@ public class LightHandlerManager : MonoBehaviour
 
     // 当前应该创建的 handler 索引（0, 1, 2）
     private int currentHandlerIndex = 0;
+
+    private void Start()
+    {
+        // 初始化按钮可见性：创建按钮显示，保存按钮隐藏
+        UpdateButtonVisibility();
+    }
 
     private void OnEnable()
     {
@@ -156,6 +169,12 @@ public class LightHandlerManager : MonoBehaviour
         // 增加索引，准备创建下一个 handler
         currentHandlerIndex++;
         Debug.Log($"[LightHandlerManager] Next handler index: {currentHandlerIndex}");
+
+        // 检查是否已经创建了3个面板，如果是则切换按钮可见性
+        if (snappedHandlers.Count >= 3)
+        {
+            UpdateButtonVisibility();
+        }
     }
 
     /// <summary>
@@ -460,6 +479,31 @@ public class LightHandlerManager : MonoBehaviour
             sliderPanelInstance = null;
         }
 
+        // 恢复按钮初始状态
+        UpdateButtonVisibility();
+
         Debug.Log("[LightHandlerManager] All handlers reset. Index back to 0.");
+    }
+
+    /// <summary>
+    /// 更新按钮可见性：
+    /// - snappedHandlers < 3: 显示创建按钮，隐藏保存按钮
+    /// - snappedHandlers >= 3: 隐藏创建按钮，显示保存按钮
+    /// </summary>
+    private void UpdateButtonVisibility()
+    {
+        bool allPanelsCreated = snappedHandlers.Count >= 3;
+
+        if (lightHandlerCreateButton != null)
+        {
+            lightHandlerCreateButton.SetActive(!allPanelsCreated);
+        }
+
+        if (writeDataButton != null)
+        {
+            writeDataButton.SetActive(allPanelsCreated);
+        }
+
+        Debug.Log($"[LightHandlerManager] Button visibility updated: CreateButton={!allPanelsCreated}, WriteButton={allPanelsCreated}");
     }
 }

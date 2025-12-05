@@ -547,9 +547,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3356991306335605903, guid: e5db301629853dd4a99835fa70099d79, type: 3}
       propertyPath: m_Text
-      value: 'Write Data
-
-'
+      value: Complete Task!!
       objectReference: {fileID: 0}
     - target: {fileID: 5289182684458692540, guid: e5db301629853dd4a99835fa70099d79, type: 3}
       propertyPath: m_Name
@@ -3031,6 +3029,8 @@ MonoBehaviour:
   stageFlashEventChannel: {fileID: 11400000, guid: 7492989de228735478e8862a5d9476f1, type: 2}
   panelLifecycleEventChannel: {fileID: 11400000, guid: 9dea513acd7e2844a9fdc6d8e63d01f5, type: 2}
   sliderDataEventChannel: {fileID: 11400000, guid: 94592502920a0754a9b1b825b48b6905, type: 2}
+  lightHandlerCreateButton: {fileID: 1369037783}
+  writeDataButton: {fileID: 382908457}
 --- !u!4 &655441892
 Transform:
   m_ObjectHideFlags: 0
