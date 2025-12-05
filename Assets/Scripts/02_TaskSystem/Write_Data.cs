@@ -26,5 +26,25 @@ public class Write_Data : MonoBehaviour
         // 只有在第三个面板时才允许保存数据
         Debug.Log("[Write_Data] All 3 panels completed. Saving data...");
         manager.DestroyCurrentPanelAndSaveData();
+
+        // 保存数据后，切换到下一个模式
+        SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
+        Debug.Log($"[Write_Data] Current mode before switch: {currentMode}");
+
+        // 切换到 ControllerInput 模式
+        GameManager.Instance.SetCurrentMode(SliderParameterConfig.InteractionMode.ControllerInput);
+        Debug.Log($"[Write_Data] Mode switched to: {GameManager.Instance.GetCurrentMode()}");
+
+        // 如果场景中有 Mode_Title，刷新显示
+        Mode_Title modeTitle = FindFirstObjectByType<Mode_Title>();
+        if (modeTitle != null)
+        {
+            modeTitle.RefreshModeDisplay();
+        }
+
+        // 重置所有 handler 状态，准备下一轮创建
+        // 注意：ResetAllHandlers 会检查 panel 是否存在，因为已经销毁了，不会重复广播事件
+        manager.ResetAllHandlers();
+        Debug.Log("[Write_Data] All handlers reset. Ready for next round.");
     }
 }

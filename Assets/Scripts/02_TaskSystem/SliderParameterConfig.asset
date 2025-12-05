@@ -63,24 +63,24 @@ MonoBehaviour:
     parameterGroups:
     - parameters:
       - parameterType: 0
-        optimalValue: 0.75
+        optimalValue: 0.8
         rangeValue: 0.12
       - parameterType: 1
-        optimalValue: 0.65
+        optimalValue: 0.8
         rangeValue: 0.18
     - parameters:
-      - parameterType: 2
-        optimalValue: 0.45
-        rangeValue: 0.12
       - parameterType: 0
-        optimalValue: 0.7
+        optimalValue: 0.8
+        rangeValue: 0.12
+      - parameterType: 2
+        optimalValue: 0.8
         rangeValue: 0.15
     - parameters:
-      - parameterType: 1
-        optimalValue: 0.6
+      - parameterType: 0
+        optimalValue: 0.8
         rangeValue: 0.2
-      - parameterType: 2
-        optimalValue: 0.4
+      - parameterType: 3
+        optimalValue: 0.8
         rangeValue: 0.15
   - mode: 3
     parameterGroups:

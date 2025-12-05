@@ -462,6 +462,18 @@ public class LightHandlerManager : MonoBehaviour
     /// </summary>
     public void ResetAllHandlers()
     {
+        // 销毁所有已注册的 handler 物体
+        foreach (var handler in lightHandlers)
+        {
+            if (handler != null)
+            {
+                Debug.Log($"[LightHandlerManager] Destroying handler: {handler.gameObject.name}");
+                Destroy(handler.gameObject);
+            }
+        }
+
+        // 清空集合
+        lightHandlers.Clear();
         snappedHandlers.Clear();
         currentHandlerIndex = 0;
 
