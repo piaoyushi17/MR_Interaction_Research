@@ -92,16 +92,16 @@ MonoBehaviour:
         optimalValue: 0.55
         rangeValue: 0.25
     - parameters:
-      - parameterType: 2
+      - parameterType: 0
         optimalValue: 0.35
         rangeValue: 0.2
-      - parameterType: 0
+      - parameterType: 2
         optimalValue: 0.6
         rangeValue: 0.18
     - parameters:
-      - parameterType: 1
+      - parameterType: 0
         optimalValue: 0.5
         rangeValue: 0.22
-      - parameterType: 2
+      - parameterType: 3
         optimalValue: 0.3
         rangeValue: 0.18

@@ -1930,8 +1930,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8904845a62129b4990aea7ae72da006, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionStateManager
-  <IsAdjustmentModeActive>k__BackingField: 0
-  _hiddenGrabHandler: {fileID: 0}
 --- !u!4 &401113695
 Transform:
   m_ObjectHideFlags: 0
@@ -3318,6 +3316,9 @@ MonoBehaviour:
   sliderDataEventChannel: {fileID: 11400000, guid: 94592502920a0754a9b1b825b48b6905, type: 2}
   lightHandlerCreateButton: {fileID: 1369037783}
   writeDataButton: {fileID: 382908457}
+  dynamicBindingManager: {fileID: 702272227}
+  bindingRequestChannel: {fileID: 11400000, guid: fb43f3db29aca78469bf586323de29b4, type: 2}
+  trackerPanelOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &655441892
 Transform:
   m_ObjectHideFlags: 0
@@ -3367,8 +3368,8 @@ MonoBehaviour:
   targetSliderType: 0
   fullRotationDegrees: 360
   panelPositionOffset: {x: 0, y: 0, z: 0}
-  positionSmoothSpeed: 10
-  rotationSmoothSpeed: 10
+  positionSmoothSpeed: 0
+  rotationSmoothSpeed: 0
   horizontalRotationOnly: 1
 --- !u!4 &702272228
 Transform:

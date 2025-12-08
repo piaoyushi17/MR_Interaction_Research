@@ -31,6 +31,16 @@ public class LightHandlerManager : MonoBehaviour
     [Tooltip("Write Data 按钮")]
     public GameObject writeDataButton;
 
+    [Header("Dynamic Binding References")]
+    [Tooltip("动态绑定管理器引用")]
+    public DynamicBindingManager dynamicBindingManager;
+
+    [Tooltip("Slider 绑定请求事件通道")]
+    public SliderBindingRequestEventChannel bindingRequestChannel;
+
+    [Tooltip("Panel 相对于 Tracker 的位置偏移（用于 DynamicBindingInput 模式）")]
+    public Vector3 trackerPanelOffset = new Vector3(0f, 0.3f, 0f);
+
     // 已经吸附的 handler 集合
     private readonly HashSet<LightHandlerSnapToAnchor> snappedHandlers = new();
 
@@ -182,9 +192,37 @@ public class LightHandlerManager : MonoBehaviour
     /// </summary>
     private void CreateSliderPanel(LightHandlerSnapToAnchor firstHandler)
     {
-        Transform spawnAnchor = firstHandler.transform.Find("Panel_Spawn_Anchor");
+        Vector3 spawnPosition;
+        Quaternion spawnRotation;
 
-        spawnAnchor.GetPositionAndRotation(out Vector3 spawnPosition, out Quaternion spawnRotation);
+        // 检查是否为 DynamicBindingInput 模式且已建立绑定
+        bool shouldSpawnOnTracker = ShouldSpawnOnTracker();
+
+        if (shouldSpawnOnTracker)
+        {
+            // 从 tracker 位置创建 panel
+            Transform trackerTransform = GetBoundTrackerTransform();
+            if (trackerTransform != null)
+            {
+                spawnPosition = trackerTransform.position + trackerPanelOffset;
+                spawnRotation = Quaternion.identity; // 后续会调整朝向相机
+                Debug.Log("[LightHandlerManager] Spawning panel on tracker (DynamicBindingInput mode with active binding)");
+            }
+            else
+            {
+                // 降级：从 anchor 创建
+                Debug.LogWarning("[LightHandlerManager] Tracker not found, falling back to anchor spawn");
+                Transform spawnAnchor = firstHandler.transform.Find("Panel_Spawn_Anchor");
+                spawnAnchor.GetPositionAndRotation(out spawnPosition, out spawnRotation);
+            }
+        }
+        else
+        {
+            // 默认行为：从 anchor 创建
+            Transform spawnAnchor = firstHandler.transform.Find("Panel_Spawn_Anchor");
+            spawnAnchor.GetPositionAndRotation(out spawnPosition, out spawnRotation);
+            Debug.Log("[LightHandlerManager] Spawning panel on anchor (default behavior)");
+        }
 
         // 实例化 Slider_Panel
         sliderPanelInstance = Instantiate(sliderPanelPrefab, spawnPosition, spawnRotation);
@@ -225,6 +263,20 @@ public class LightHandlerManager : MonoBehaviour
         {
             string currentMode = GameManager.Instance.GetCurrentMode().ToString();
             panelLifecycleEventChannel.BroadcastPanelCreated(currentHandlerIndex, currentMode);
+        }
+
+        // 在 DynamicBindingInput 模式下，如果已有活跃绑定，自动将新 panel 绑定到 tracker
+        if (shouldSpawnOnTracker && bindingRequestChannel != null)
+        {
+            int trackerIndex = dynamicBindingManager.GetBoundTrackerIndex();
+            if (trackerIndex >= 0)
+            {
+                // 找到 panel 上对应 intensity 的 grab handler（用于日志和一致性）
+                GameObject grabHandler = FindGrabHandlerForIntensity(sliderPanelInstance);
+
+                Debug.Log($"[LightHandlerManager] Auto-binding new panel to Tracker {trackerIndex} (DynamicBindingInput mode)");
+                bindingRequestChannel.BroadcastBindingRequest(grabHandler, sliderPanelInstance, trackerIndex);
+            }
         }
     }
 
@@ -525,5 +577,113 @@ public class LightHandlerManager : MonoBehaviour
         }
 
         Debug.Log($"[LightHandlerManager] Button visibility updated: CreateButton={!allPanelsCreated}, WriteButton={allPanelsCreated}");
+    }
+
+    /// <summary>
+    /// 查找 panel 上对应 intensity 参数的 grab handler
+    /// </summary>
+    private GameObject FindGrabHandlerForIntensity(GameObject panel)
+    {
+        if (panel == null)
+            return null;
+
+        // 获取 DynamicBindingManager 的目标 slider 类型（通常是 Intensity）
+        // 由于我们无法直接访问 DynamicBindingManager 的私有字段，这里直接查找 intensity slider
+
+        Slider_Controller[] sliders = panel.GetComponentsInChildren<Slider_Controller>();
+        Slider_Controller intensitySlider = null;
+
+        // 查找 intensity 类型的 slider
+        foreach (var slider in sliders)
+        {
+            if (slider.parameterType == Slider_Light_Channel.LightParameterType.Intensity)
+            {
+                intensitySlider = slider;
+                break;
+            }
+        }
+
+        // 如果找到了 intensity slider，尝试在同一层级或父级找到对应的 grab handler
+        if (intensitySlider != null)
+        {
+            // 先在 slider 的父对象上查找
+            Transform parent = intensitySlider.transform.parent;
+            if (parent != null)
+            {
+                GrabHandlerFeedback grabHandler = parent.GetComponentInChildren<GrabHandlerFeedback>();
+                if (grabHandler != null)
+                {
+                    Debug.Log($"[LightHandlerManager] Found GrabHandler for intensity slider: {grabHandler.gameObject.name}");
+                    return grabHandler.gameObject;
+                }
+            }
+        }
+
+        // 降级方案：返回 panel 上的第一个 GrabHandlerFeedback
+        GrabHandlerFeedback[] allGrabHandlers = panel.GetComponentsInChildren<GrabHandlerFeedback>();
+        if (allGrabHandlers.Length > 0)
+        {
+            Debug.Log($"[LightHandlerManager] Using first GrabHandler: {allGrabHandlers[0].gameObject.name}");
+            return allGrabHandlers[0].gameObject;
+        }
+
+        Debug.LogWarning("[LightHandlerManager] No GrabHandler found on panel");
+        return null;
+    }
+
+    /// <summary>
+    /// 判断是否应该在 tracker 上创建 panel（DynamicBindingInput 模式且已建立绑定）
+    /// </summary>
+    private bool ShouldSpawnOnTracker()
+    {
+        // 检查是否为 DynamicBindingInput 模式
+        SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
+        if (currentMode != SliderParameterConfig.InteractionMode.DynamicBindingInput)
+        {
+            return false;
+        }
+
+        // 检查 DynamicBindingManager 是否存在并且已激活绑定
+        if (dynamicBindingManager == null)
+        {
+            Debug.LogWarning("[LightHandlerManager] DynamicBindingManager reference is null");
+            return false;
+        }
+
+        bool isBindingActive = dynamicBindingManager.IsBindingActive();
+        Debug.Log($"[LightHandlerManager] ShouldSpawnOnTracker: Mode={currentMode}, BindingActive={isBindingActive}");
+        return isBindingActive;
+    }
+
+    /// <summary>
+    /// 获取当前绑定的 tracker Transform
+    /// </summary>
+    private Transform GetBoundTrackerTransform()
+    {
+        if (dynamicBindingManager == null)
+        {
+            return null;
+        }
+
+        int trackerIndex = dynamicBindingManager.GetBoundTrackerIndex();
+        if (trackerIndex < 0)
+        {
+            Debug.LogWarning("[LightHandlerManager] No tracker bound (index < 0)");
+            return null;
+        }
+
+        // 查找对应的 tracker Transform
+        TrackerIdentifier[] identifiers = FindObjectsOfType<TrackerIdentifier>();
+        foreach (var identifier in identifiers)
+        {
+            if (identifier.GetTrackerIndex() == trackerIndex)
+            {
+                Debug.Log($"[LightHandlerManager] Found tracker {trackerIndex} at position {identifier.transform.position}");
+                return identifier.transform;
+            }
+        }
+
+        Debug.LogWarning($"[LightHandlerManager] Tracker {trackerIndex} not found in scene");
+        return null;
     }
 }
