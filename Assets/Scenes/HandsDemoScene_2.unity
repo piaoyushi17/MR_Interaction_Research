@@ -3366,6 +3366,10 @@ MonoBehaviour:
   trackerDataChannel: {fileID: 11400000, guid: d2eea58c1d8991d4b881062344b9ceec, type: 2}
   targetSliderType: 0
   fullRotationDegrees: 360
+  panelPositionOffset: {x: 0, y: 0, z: 0}
+  positionSmoothSpeed: 10
+  rotationSmoothSpeed: 10
+  horizontalRotationOnly: 1
 --- !u!4 &702272228
 Transform:
   m_ObjectHideFlags: 0

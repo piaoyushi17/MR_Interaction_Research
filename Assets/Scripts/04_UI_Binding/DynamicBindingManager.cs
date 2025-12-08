@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -29,17 +28,42 @@ public class DynamicBindingManager : MonoBehaviour
     [Tooltip("完整旋转角度（例如 720° = 2圈 = slider 从 0 到 1）")]
     [SerializeField] private float fullRotationDegrees = 720f;
 
+    [Header("Panel Follow Settings")]
+    [Tooltip("Panel 相对于 Tracker 的位置偏移（本地坐标）")]
+    [SerializeField] private Vector3 panelPositionOffset = new Vector3(0f, 0.3f, 0f);
+
+    [Tooltip("位置跟随平滑速度（0 = 无平滑，值越大越快）")]
+    [Range(0f, 20f)]
+    [SerializeField] private float positionSmoothSpeed = 10f;
+
+    [Tooltip("旋转跟随平滑速度（0 = 无平滑，值越大越快）")]
+    [Range(0f, 20f)]
+    [SerializeField] private float rotationSmoothSpeed = 10f;
+
+    [Tooltip("只在水平面旋转（忽略 Y 轴差异）")]
+    [SerializeField] private bool horizontalRotationOnly = true;
+
     // === 绑定状态 ===
     private bool isBindingActive = false;
     private int boundTrackerIndex = -1;
     private GameObject boundSliderPanel;
     private UnityEngine.UI.Slider boundSlider;
-    private GameObject hiddenGrabHandler;
+    private Transform boundTrackerTransform;
+    private Camera mainCamera;
 
     // === 旋转计算变量 ===
     private bool isFirstFrame = true;
     private float previousYAngle = 0f;
     private float totalYRotation = 0f;
+
+    private void Start()
+    {
+        mainCamera = Camera.main;
+        if (mainCamera == null)
+        {
+            Debug.LogWarning("[DynamicBindingManager] Main camera not found!");
+        }
+    }
 
     private void OnEnable()
     {
@@ -120,18 +144,20 @@ public class DynamicBindingManager : MonoBehaviour
             return;
         }
 
+        // 查找对应的 tracker Transform
+        Transform trackerTransform = FindTrackerByIndex(trackerIndex);
+        if (trackerTransform == null)
+        {
+            Debug.LogError($"[DynamicBindingManager] Failed to bind: Tracker {trackerIndex} not found");
+            return;
+        }
+
         // 保存绑定状态
         boundTrackerIndex = trackerIndex;
         boundSliderPanel = sliderPanel;
         boundSlider = targetSlider;
-        hiddenGrabHandler = grabHandler;
+        boundTrackerTransform = trackerTransform;
         isBindingActive = true;
-
-        // 隐藏 grab handler（延迟一帧以避免 XR 交互冲突）
-        if (hiddenGrabHandler != null)
-        {
-            StartCoroutine(HideObjectAfterFrame(hiddenGrabHandler));
-        }
 
         // 重置旋转计算，从当前 slider 值开始
         isFirstFrame = true;
@@ -141,6 +167,23 @@ public class DynamicBindingManager : MonoBehaviour
 
         // 广播绑定状态变化事件
         OnBindingStateChanged?.Invoke(true);
+    }
+
+    /// <summary>
+    /// 根据索引查找 tracker Transform
+    /// </summary>
+    private Transform FindTrackerByIndex(int trackerIndex)
+    {
+        // 查找所有带 TrackerIdentifier 组件的对象
+        TrackerIdentifier[] identifiers = FindObjectsOfType<TrackerIdentifier>();
+        foreach (var identifier in identifiers)
+        {
+            if (identifier.GetTrackerIndex() == trackerIndex)
+            {
+                return identifier.transform;
+            }
+        }
+        return null;
     }
 
     /// <summary>
@@ -156,18 +199,12 @@ public class DynamicBindingManager : MonoBehaviour
 
         Debug.Log($"[DynamicBindingManager] Unbinding: Tracker {boundTrackerIndex} from {targetSliderType} slider");
 
-        // 重新显示 grab handler
-        if (hiddenGrabHandler != null)
-        {
-            hiddenGrabHandler.SetActive(true);
-        }
-
         // 清除绑定状态
         isBindingActive = false;
         boundTrackerIndex = -1;
         boundSliderPanel = null;
         boundSlider = null;
-        hiddenGrabHandler = null;
+        boundTrackerTransform = null;
         isFirstFrame = true;
         totalYRotation = 0f;
 
@@ -217,12 +254,78 @@ public class DynamicBindingManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 延迟一帧隐藏对象（避免 XR 交互冲突）
+    /// 在 LateUpdate 中更新 panel 位置和旋转
     /// </summary>
-    private IEnumerator HideObjectAfterFrame(GameObject obj)
+    private void LateUpdate()
     {
-        yield return new WaitForEndOfFrame();
-        obj.SetActive(false);
+        if (!isBindingActive || boundTrackerTransform == null || boundSliderPanel == null)
+            return;
+
+        UpdatePanelPosition();
+        UpdatePanelRotation();
+    }
+
+    /// <summary>
+    /// 更新 panel 位置：跟随 tracker + 偏移
+    /// </summary>
+    private void UpdatePanelPosition()
+    {
+        // 计算目标位置：tracker 位置 + 世界空间偏移（不受 tracker 旋转影响）
+        Vector3 targetPosition = boundTrackerTransform.position + panelPositionOffset;
+
+        // 应用平滑
+        if (positionSmoothSpeed > 0f)
+        {
+            boundSliderPanel.transform.position = Vector3.Lerp(
+                boundSliderPanel.transform.position,
+                targetPosition,
+                Time.deltaTime * positionSmoothSpeed
+            );
+        }
+        else
+        {
+            boundSliderPanel.transform.position = targetPosition;
+        }
+    }
+
+    /// <summary>
+    /// 更新 panel 旋转：面向摄像机
+    /// </summary>
+    private void UpdatePanelRotation()
+    {
+        if (mainCamera == null)
+            return;
+
+        // 计算朝向摄像机的方向
+        Vector3 directionToCamera = mainCamera.transform.position - boundSliderPanel.transform.position;
+
+        // 只在水平面旋转
+        if (horizontalRotationOnly)
+        {
+            directionToCamera.y = 0f;
+        }
+
+        if (directionToCamera.sqrMagnitude < 0.001f)
+            return;
+
+        // 计算目标旋转
+        Quaternion targetRotation = Quaternion.LookRotation(directionToCamera);
+        // UI 面板通常需要旋转 180° 才是正面朝向
+        targetRotation *= Quaternion.Euler(0f, 180f, 0f);
+
+        // 应用平滑
+        if (rotationSmoothSpeed > 0f)
+        {
+            boundSliderPanel.transform.rotation = Quaternion.Slerp(
+                boundSliderPanel.transform.rotation,
+                targetRotation,
+                Time.deltaTime * rotationSmoothSpeed
+            );
+        }
+        else
+        {
+            boundSliderPanel.transform.rotation = targetRotation;
+        }
     }
 
     /// <summary>
