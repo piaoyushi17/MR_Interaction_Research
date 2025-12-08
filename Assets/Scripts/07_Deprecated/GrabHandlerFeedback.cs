@@ -128,6 +128,20 @@ public class GrabHandlerFeedback : MonoBehaviour
     }
 
     // --- 新增：触发器检测方法 ---
+    /// <summary>
+    /// 公开方法：更新记录的初始状态（用于运行时调整后保存新的初始位置）
+    /// </summary>
+    public void UpdateInitialTransform()
+    {
+        initialHandlerPosition = transform.position;
+        initialHandlerRotation = transform.rotation;
+        if (canvasTransform != null)
+        {
+            initialCanvasScale = canvasTransform.localScale;
+        }
+        Debug.Log($"[GrabHandlerFeedback] Updated initial transform for {gameObject.name}");
+    }
+
     private void OnTriggerEnter(Collider other)
     {
         // 当进入一个触发器时，检查它的标签是否是追踪器

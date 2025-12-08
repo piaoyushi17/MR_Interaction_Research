@@ -209,6 +209,14 @@ public class LightHandlerManager : MonoBehaviour
             Debug.LogWarning("[LightHandlerManager] Main camera not found, panel keeps original rotation");
         }
 
+        // 旋转完成后，更新所有 GrabHandlerFeedback 组件的初始 transform
+        GrabHandlerFeedback[] grabHandlers = sliderPanelInstance.GetComponentsInChildren<GrabHandlerFeedback>();
+        foreach (var grabHandler in grabHandlers)
+        {
+            grabHandler.UpdateInitialTransform();
+        }
+        Debug.Log($"[LightHandlerManager] Updated initial transform for {grabHandlers.Length} GrabHandlerFeedback components");
+
         // 为这个handler创建独立的通道，实现slider和light的一对一绑定
         BindSliderToLight(sliderPanelInstance, firstHandler);
 
