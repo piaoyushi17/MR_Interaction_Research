@@ -3,18 +3,22 @@ using UnityEngine;
 public class TripwireManager : MonoBehaviour
 {
     [Header("Anchors")]
-    [Tooltip("ÒªÁ¬½ÓµÄÄ¿±ê×·×ÙÆ÷µÄË÷Òı (0 = µÚÒ»¸ö, 1 = µÚ¶ş¸ö, etc.)")]
+    [Tooltip("Òªï¿½ï¿½ï¿½Óµï¿½Ä¿ï¿½ï¿½×·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ (0 = ï¿½ï¿½Ò»ï¿½ï¿½, 1 = ï¿½Ú¶ï¿½ï¿½ï¿½, etc.)")]
     public int targetTrackerIndex = 0;
-    [Tooltip("ÖÕµãÃªµã (ÀıÈç£¬Canvas×óÏÂ½ÇµÄ¿ÕÎïÌå)")]
+    [Tooltip("ï¿½Õµï¿½Ãªï¿½ï¿½ (ï¿½ï¿½ï¿½ç£¬Canvasï¿½ï¿½ï¿½Â½ÇµÄ¿ï¿½ï¿½ï¿½ï¿½ï¿½)")]
     public Transform endAnchor;
 
-    [Header("Double-Tap Interaction")]
-    [Tooltip("Ë«»÷ÒÔ¹Ø±ÕÄ£Ê½µÄÊ±¼äãĞÖµ£¨Ãë£©")]
-    public float doubleTapTimeThreshold = 0.5f; // °ëÃëÄÚÁ¬ĞøÁ½´Î
+    [Header("Event Channels")]
+    [Tooltip("ç»‘å®šè¯·æ±‚äº‹ä»¶é€šé“")]
+    public SliderBindingRequestEventChannel bindingRequestChannel;
 
-    // --- ĞÂÔö£ºÓÃÓÚË«»÷¼ì²âµÄË½ÓĞ±äÁ¿ ---
-    private float _firstTapTime = -1f; // -1 ±íÊ¾Ã»ÓĞµÈ´ıÖĞµÄµÚÒ»´Îµã»÷
-    public const string HandInteractorTag = "HandInteractor"; // ÓÃÓÚÊ¶±ğÊÖµÄ±êÇ©
+    [Header("Double-Tap Interaction")]
+    [Tooltip("Ë«ï¿½ï¿½ï¿½Ô¹Ø±ï¿½Ä£Ê½ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ë£©")]
+    public float doubleTapTimeThreshold = 0.5f; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+
+    // --- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë½ï¿½Ğ±ï¿½ï¿½ï¿½ ---
+    private float _firstTapTime = -1f; // -1 ï¿½ï¿½Ê¾Ã»ï¿½ĞµÈ´ï¿½ï¿½ĞµÄµï¿½Ò»ï¿½Îµï¿½ï¿½
+    public const string HandInteractorTag = "HandInteractor"; // ï¿½ï¿½ï¿½ï¿½Ê¶ï¿½ï¿½ï¿½ÖµÄ±ï¿½Ç©
 
     private Transform startAnchor;
     private Vector3 initialScale;
@@ -70,27 +74,34 @@ public class TripwireManager : MonoBehaviour
         transform.localScale = new Vector3(initialScale.x, distance / 2f, initialScale.z);
     }
 
-    // --- ĞÂÔö£ºÅö×²¼ì²âÂß¼­ ---
+    // --- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×²ï¿½ï¿½ï¿½ï¿½ß¼ï¿½ ---
     private void OnTriggerEnter(Collider other)
     {
-        // 1. ¼ì²éÅö×²µÄÎïÌåÊÇ·ñÊÇÎÒÃÇµÄÊÖ²¿½»»¥Îï
+        // 1. ï¿½ï¿½ï¿½ï¿½ï¿½×²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Çµï¿½ï¿½Ö²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         if (other.CompareTag(HandInteractorTag))
         {
-            // 2. ¼ì²éÕâÊÇ·ñÊÇ¹æ¶¨Ê±¼äÄÚµÄµÚ¶ş´Îµã»÷
+            // 2. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½Ç¹æ¶¨Ê±ï¿½ï¿½ï¿½ÚµÄµÚ¶ï¿½ï¿½Îµï¿½ï¿½
             if (Time.time < _firstTapTime + doubleTapTimeThreshold)
             {
-                Debug.Log("Double-tap detected on tripwire! Deactivating adjustment mode.");
+                Debug.Log("[TripwireManager] Double-tap detected! Broadcasting unbinding request.");
 
-                // ³É¹¦Ë«»÷£¡µ÷ÓÃ×´Ì¬¹ÜÀíÆ÷À´¹Ø±ÕÄ£Ê½
-                InteractionStateManager.Instance.DeactivateAdjustmentMode();
+                // å¹¿æ’­è§£ç»‘è¯·æ±‚
+                if (bindingRequestChannel != null)
+                {
+                    bindingRequestChannel.BroadcastUnbindingRequest();
+                }
+                else
+                {
+                    Debug.LogWarning("[TripwireManager] Binding request channel not assigned!");
+                }
 
-                // ÖØÖÃ¼ÆÊ±Æ÷£¬·ÀÖ¹Á¬Ğø´¥·¢
+                // ï¿½ï¿½ï¿½Ã¼ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
                 _firstTapTime = -1f;
             }
             else
             {
-                // 3. Èç¹û²»ÊÇ£¬ÄÇÃ´Õâ¾ÍÊÇµÚÒ»´Îµã»÷£¬ÎÒÃÇ¼ÇÂ¼ÏÂµ±Ç°Ê±¼ä
-                Debug.Log("First tap detected on tripwire.");
+                // 3. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç£ï¿½ï¿½ï¿½Ã´ï¿½ï¿½ï¿½ï¿½Çµï¿½Ò»ï¿½Îµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç¼ï¿½Â¼ï¿½Âµï¿½Ç°Ê±ï¿½ï¿½
+                Debug.Log("[TripwireManager] First tap detected on tripwire.");
                 _firstTapTime = Time.time;
             }
         }

@@ -1930,6 +1930,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8904845a62129b4990aea7ae72da006, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionStateManager
+  <IsAdjustmentModeActive>k__BackingField: 0
+  _hiddenGrabHandler: {fileID: 0}
 --- !u!4 &401113695
 Transform:
   m_ObjectHideFlags: 0
@@ -1980,6 +1982,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrabHandlerFeedback
   canvasTransform: {fileID: 0}
+  bindingRequestChannel: {fileID: 0}
   grabScale: {x: 0.05, y: 0.05, z: 0.05}
   transitionDuration: 0.2
 --- !u!114 &429336163
@@ -3061,6 +3064,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TripwireManager
   targetTrackerIndex: 0
   endAnchor: {fileID: 201576788}
+  bindingRequestChannel: {fileID: 11400000, guid: fb43f3db29aca78469bf586323de29b4, type: 2}
   doubleTapTimeThreshold: 0.5
 --- !u!136 &643448090
 CapsuleCollider:
@@ -3324,6 +3328,54 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.54188, y: 1.56309, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &702272226
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 702272228}
+  - component: {fileID: 702272227}
+  m_Layer: 0
+  m_Name: Dynamic_Binding_Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &702272227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 702272226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e9d04ce5f5dbf14ea6893047e39b646, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DynamicBindingManager
+  bindingRequestChannel: {fileID: 11400000, guid: fb43f3db29aca78469bf586323de29b4, type: 2}
+  trackerDataChannel: {fileID: 11400000, guid: d2eea58c1d8991d4b881062344b9ceec, type: 2}
+  targetSliderType: 0
+  fullRotationDegrees: 360
+--- !u!4 &702272228
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 702272226}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.66977, y: 1.82112, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8104,6 +8156,7 @@ MonoBehaviour:
   - prefab: {fileID: 240806936}
     positionOffset: {x: 0, y: 0, z: 0}
     rotationOffset: {x: 0, y: 0, z: 0}
+  trackerDataEventChannel: {fileID: 11400000, guid: d2eea58c1d8991d4b881062344b9ceec, type: 2}
 --- !u!20 &1948693200 stripped
 Camera:
   m_CorrespondingSourceObject: {fileID: 657184242118504724, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
@@ -8532,6 +8585,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrabHandlerFeedback
   canvasTransform: {fileID: 1054332989}
+  bindingRequestChannel: {fileID: 0}
   grabScale: {x: 0.05, y: 0.05, z: 0.05}
   transitionDuration: 0.2
 --- !u!114 &2069229228
@@ -10798,3 +10852,4 @@ SceneRoots:
   - {fileID: 655441892}
   - {fileID: 1238621083}
   - {fileID: 1665341364}
+  - {fileID: 702272228}

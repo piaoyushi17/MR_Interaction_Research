@@ -11,6 +11,10 @@ public class GrabHandlerFeedback : MonoBehaviour
     [Tooltip("需要被缩放的子Canvas对象")]
     public Transform canvasTransform;
 
+    [Header("Event Channels")]
+    [Tooltip("绑定请求事件通道")]
+    public SliderBindingRequestEventChannel bindingRequestChannel;
+
     [Header("Animation Settings")]
     [Tooltip("当物体被抓取时，Canvas缩小到的目标尺寸")]
     public Vector3 grabScale = new Vector3(0.1f, 0.1f, 0.1f);
@@ -29,7 +33,9 @@ public class GrabHandlerFeedback : MonoBehaviour
     private Coroutine scaleCoroutine;
     private Coroutine transformCoroutine;
 
+    // 碰撞检测状态
     private bool isTouchingTracker = false;
+    private int touchingTrackerIndex = -1;
 
     void Awake()
     {
@@ -74,7 +80,9 @@ public class GrabHandlerFeedback : MonoBehaviour
         //    rb.angularVelocity = Vector3.zero;
         //}
 
+        // 重置碰撞状态
         isTouchingTracker = false;
+        touchingTrackerIndex = -1;
     }
 
     private void OnDisable()
@@ -103,20 +111,32 @@ public class GrabHandlerFeedback : MonoBehaviour
         StopAllRunningCoroutines();
 
         // 检查松手时是否正与追踪器接触
-        // 增加一个对 InteractionStateManager.Instance 的 null 检查，让代码更安全
-        if (isTouchingTracker && InteractionStateManager.Instance != null)
+        if (isTouchingTracker && touchingTrackerIndex >= 0)
         {
-            // 如果是，则激活调节模式，并把自身传递过去以便隐藏
-            InteractionStateManager.Instance.ActivateAdjustmentMode(this.gameObject);
+            // 找到所属的 Slider_Panel
+            GameObject sliderPanel = FindParentSliderPanel();
+
+            if (sliderPanel != null && bindingRequestChannel != null)
+            {
+                // 广播绑定请求事件
+                bindingRequestChannel.BroadcastBindingRequest(
+                    this.gameObject,        // grab handler
+                    sliderPanel,            // slider panel
+                    touchingTrackerIndex    // tracker index
+                );
+                Debug.Log($"[GrabHandlerFeedback] Binding requested for Tracker {touchingTrackerIndex}");
+            }
+            else
+            {
+                Debug.LogWarning("[GrabHandlerFeedback] Cannot request binding: slider panel or channel not found");
+                // 执行返回动画
+                ExecuteReturnAnimation();
+            }
         }
         else
         {
-            // 如果没有接触，或者状态管理器不存在，则执行原来的“返回”动画
-            if (canvasTransform != null)
-            {
-                scaleCoroutine = StartCoroutine(AnimateScale(initialCanvasScale));
-            }
-            transformCoroutine = StartCoroutine(AnimateTransform(initialHandlerPosition, initialHandlerRotation));
+            // 如果没有接触 tracker，执行返回动画
+            ExecuteReturnAnimation();
         }
 
         //Rigidbody rb = GetComponent<Rigidbody>();
@@ -125,6 +145,35 @@ public class GrabHandlerFeedback : MonoBehaviour
         //    rb.linearVelocity = Vector3.zero;
         //    rb.angularVelocity = Vector3.zero;
         //}
+    }
+
+    /// <summary>
+    /// 执行返回初始位置的动画
+    /// </summary>
+    private void ExecuteReturnAnimation()
+    {
+        if (canvasTransform != null)
+        {
+            scaleCoroutine = StartCoroutine(AnimateScale(initialCanvasScale));
+        }
+        transformCoroutine = StartCoroutine(AnimateTransform(initialHandlerPosition, initialHandlerRotation));
+    }
+
+    /// <summary>
+    /// 向上查找所属的 Slider_Panel
+    /// </summary>
+    private GameObject FindParentSliderPanel()
+    {
+        Transform current = transform;
+        while (current != null)
+        {
+            if (current.name.Contains("Slider_Panel"))
+            {
+                return current.gameObject;
+            }
+            current = current.parent;
+        }
+        return null;
     }
 
     // --- 新增：触发器检测方法 ---
@@ -147,8 +196,18 @@ public class GrabHandlerFeedback : MonoBehaviour
         // 当进入一个触发器时，检查它的标签是否是追踪器
         if (other.CompareTag(ObjectTrackerManager.TrackerTag))
         {
-            isTouchingTracker = true;
-            Debug.Log("Touching tracker object.");
+            // 获取 tracker 索引
+            TrackerIdentifier identifier = other.GetComponent<TrackerIdentifier>();
+            if (identifier != null)
+            {
+                touchingTrackerIndex = identifier.GetTrackerIndex();
+                isTouchingTracker = true;
+                Debug.Log($"[GrabHandlerFeedback] Touching Tracker {touchingTrackerIndex}");
+            }
+            else
+            {
+                Debug.LogWarning("[GrabHandlerFeedback] Tracker object missing TrackerIdentifier component");
+            }
         }
     }
 
@@ -157,8 +216,9 @@ public class GrabHandlerFeedback : MonoBehaviour
         // 当离开一个触发器时，同样检查标签
         if (other.CompareTag(ObjectTrackerManager.TrackerTag))
         {
+            Debug.Log($"[GrabHandlerFeedback] Stopped touching Tracker {touchingTrackerIndex}");
             isTouchingTracker = false;
-            Debug.Log("Stopped touching tracker object.");
+            touchingTrackerIndex = -1;
         }
     }
 

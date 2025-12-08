@@ -1,4 +1,4 @@
-// Äã¸Õ¸ÕÌí¼ÓµÄ TrackerVisualConfig ÀàÓ¦¸ÃÔÚÕâÀï
+// ï¿½ï¿½Õ¸ï¿½ï¿½ï¿½ï¿½Óµï¿½ TrackerVisualConfig ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 using System.Collections.Generic;
 using Unity.XR.PXR;
 using UnityEngine;
@@ -6,51 +6,50 @@ using UnityEngine;
 [System.Serializable]
 public class TrackerVisualConfig
 {
-    [Tooltip("ÓÃÓÚ´Ë×·×ÙÆ÷µÄÊÓ¾õÄ£ÐÍÔ¤ÖÆÌå")]
+    [Tooltip("ï¿½ï¿½ï¿½Ú´ï¿½×·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¾ï¿½Ä£ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½")]
     public GameObject prefab;
-    [Tooltip("Ä£ÐÍÏà¶ÔÓÚ×·×ÙÆ÷µÄÎ»ÖÃÆ«ÒÆ")]
+    [Tooltip("Ä£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î»ï¿½ï¿½Æ«ï¿½ï¿½")]
     public Vector3 positionOffset = Vector3.zero;
-    [Tooltip("Ä£ÐÍÏà¶ÔÓÚ×·×ÙÆ÷µÄÐý×ªÆ«ÒÆ£¨Å·À­½Ç£©")]
+    [Tooltip("Ä£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×ªÆ«ï¿½Æ£ï¿½Å·ï¿½ï¿½ï¿½Ç£ï¿½")]
     public Vector3 rotationOffset = Vector3.zero;
 }
 
 
-// Ö÷Àà¿ªÊ¼
+// ï¿½ï¿½ï¿½à¿ªÊ¼
 public class ObjectTrackerManager : MonoBehaviour
 {
 
-    // --- ÐÂÔö£ºÄÚ²¿Àà£¬ÓÃÓÚ´æ´¢Ã¿¸ö×·×ÙÆ÷µÄ×´Ì¬ ---
+    // --- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú²ï¿½ï¿½à£¬ï¿½ï¿½ï¿½Ú´æ´¢Ã¿ï¿½ï¿½×·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×´Ì¬ ---
     private class TrackedObjectState
     {
         public GameObject VisualObject { get; set; }
-        public bool HasBeenFound { get; set; } // ±ê¼ÇÕâ¸ö×·×ÙÆ÷ÊÇ·ñÖÁÉÙ±»³É¹¦¶¨Î»¹ýÒ»´Î
-        public Vector3 InitialScale { get; set; } // ÐÂÔö£ºÓÃÓÚ´æ´¢Ô¤ÖÆÌåµÄÔ­Ê¼Ëõ·Å
+        public bool HasBeenFound { get; set; } // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×·ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½ï¿½ï¿½ï¿½Ù±ï¿½ï¿½É¹ï¿½ï¿½ï¿½Î»ï¿½ï¿½Ò»ï¿½ï¿½
+        public Vector3 InitialScale { get; set; } // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´æ´¢Ô¤ï¿½ï¿½ï¿½ï¿½ï¿½Ô­Ê¼ï¿½ï¿½ï¿½ï¿½
     }
 
     [Header("Tracker Visuals Configuration")]
-    [Tooltip("ÎªÃ¿¸ö×·×ÙÆ÷ÅäÖÃÊÓ¾õÄ£ÐÍ¡£ÁÐ±íÖÐµÄµÚÒ»¸öÔªËØ¶ÔÓ¦µÚÒ»¸öÁ¬½ÓµÄ×·×ÙÆ÷£¬µÚ¶þ¸ö¶ÔÓ¦µÚ¶þ¸ö£¬ÒÔ´ËÀàÍÆ¡£")]
-    public List<TrackerVisualConfig> trackerVisuals; // <--- ºËÐÄÐÞ¸Ä£ºÊ¹ÓÃÅäÖÃÁÐ±í
+    [Tooltip("ÎªÃ¿ï¿½ï¿½×·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¾ï¿½Ä£ï¿½Í¡ï¿½ï¿½Ð±ï¿½ï¿½ÐµÄµï¿½Ò»ï¿½ï¿½Ôªï¿½Ø¶ï¿½Ó¦ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Óµï¿½×·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú¶ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Ú¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½Æ¡ï¿½")]
+    public List<TrackerVisualConfig> trackerVisuals; // <--- ï¿½ï¿½ï¿½ï¿½ï¿½Þ¸Ä£ï¿½Ê¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð±ï¿½
+
+    [Header("Event Channels")]
+    [Tooltip("Tracker æ•°æ®å¹¿æ’­é€šé“")]
+    public TrackerDataEventChannel trackerDataEventChannel;
 
     public const string TrackerTag = "TrackerObject";
 
-    // --- ÐÂÔö£ºÈ«¾Ö¾²Ì¬ÊÂ¼þ ---
-    // Action<int, GameObject> ±íÊ¾Õâ¸öÊÂ¼þ»á´«µÝÁ½¸ö²ÎÊý£º×·×ÙÆ÷µÄË÷Òý(int)ºÍ±»ÊµÀý»¯µÄÎïÌå(GameObject)
+    // --- ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È«ï¿½Ö¾ï¿½Ì¬ï¿½Â¼ï¿½ ---
+    // Action<int, GameObject> ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½Â¼ï¿½ï¿½á´«ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(int)ï¿½Í±ï¿½Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(GameObject)
     public static event System.Action<int, GameObject> OnTrackerObjectInstantiated;
 
     private Transform objectTrackers;
     private bool updateOT = true;
     private List<long> trackerIds = new List<long>();
 
-    // ÓÃÓÚ´æ´¢ÒÑÊµÀý»¯µÄ×·×ÙÆ÷Ä£ÐÍ£¬·½±ã¹ÜÀí
+    // ï¿½ï¿½ï¿½Ú´æ´¢ï¿½ï¿½Êµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×·ï¿½ï¿½ï¿½ï¿½Ä£ï¿½Í£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     private List<GameObject> instantiatedTrackerObjects = new List<GameObject>();
 
-    // --- ÐÞ¸Ä£ºÊ¹ÓÃÐÂµÄ×´Ì¬ÀàÁÐ±í ---
+    // --- ï¿½Þ¸Ä£ï¿½Ê¹ï¿½ï¿½ï¿½Âµï¿½×´Ì¬ï¿½ï¿½ï¿½Ð±ï¿½ ---
     private List<TrackedObjectState> trackedObjects = new List<TrackedObjectState>();
-
-    // --- ¼ÆËãÐý×ªµÄ±äÁ¿ ---
-    private bool isFirstFrameForRotation = true;
-    private float previousYAngle = 0f;
-    private float totalYRotation = 0f;
 
     void Start()
     {
@@ -91,6 +90,10 @@ public class ObjectTrackerManager : MonoBehaviour
                 newInstance.tag = TrackerTag;
                 Collider col = newInstance.GetComponent<Collider>();
                 if (col != null) col.isTrigger = true;
+
+                // === ï¿½ï¿½ï¿½Â´ï¿½ï¿½ë£ºï¿½ï¿½ï¿½ï¿½ TrackerIdentifier ï¿½ï¿½ï¿½ ===
+                TrackerIdentifier identifier = newInstance.AddComponent<TrackerIdentifier>();
+                identifier.SetTrackerIndex(i);
             }
             else
             {
@@ -98,16 +101,16 @@ public class ObjectTrackerManager : MonoBehaviour
                 newInstance.transform.parent = objectTrackers;
             }
 
-            // --- ºËÐÄÐÞ¸Ä£º¶ÁÈ¡²¢´æ´¢Ô­Ê¼Ëõ·Å ---
-            Vector3 prefabScale = newInstance.transform.localScale; // 1. ¶ÁÈ¡
-            newInstance.transform.localScale = Vector3.zero;      // 2. Òþ²Ø
+            // --- ï¿½ï¿½ï¿½ï¿½ï¿½Þ¸Ä£ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½æ´¢Ô­Ê¼ï¿½ï¿½ï¿½ï¿½ ---
+            Vector3 prefabScale = newInstance.transform.localScale; // 1. ï¿½ï¿½È¡
+            newInstance.transform.localScale = Vector3.zero;      // 2. ï¿½ï¿½ï¿½ï¿½
 
-            // 3. ´æ´¢µ½ÐÂµÄ×´Ì¬¶ÔÏóÖÐ
+            // 3. ï¿½æ´¢ï¿½ï¿½ï¿½Âµï¿½×´Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
             trackedObjects.Add(new TrackedObjectState
             {
                 VisualObject = newInstance,
                 HasBeenFound = false,
-                InitialScale = prefabScale // ´æ´¢
+                InitialScale = prefabScale // ï¿½æ´¢
             });
 
             OnTrackerObjectInstantiated?.Invoke(i, newInstance);
@@ -149,48 +152,20 @@ public class ObjectTrackerManager : MonoBehaviour
 
                     if (!state.HasBeenFound)
                     {
-                        // --- ºËÐÄÐÞ¸Ä£º»Ö¸´Ô¤ÖÆÌåµÄÔ­Ê¼Ëõ·Å£¬¶ø²»ÊÇÓ²±àÂëÖµ ---
+                        // --- ï¿½ï¿½ï¿½ï¿½ï¿½Þ¸Ä£ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½ï¿½Ô­Ê¼ï¿½ï¿½ï¿½Å£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó²ï¿½ï¿½ï¿½ï¿½Öµ ---
                         child.transform.localScale = state.InitialScale;
                         state.HasBeenFound = true;
                     }
-                    // --- ºËÐÄÐÞ¸Ä£ºÉ¾³ýÁËÔ­À´ÔÚÕâÀïµÄ child.transform.localScale = ... ÄÇÒ»ÐÐ ---
+                    // --- ï¿½ï¿½ï¿½ï¿½ï¿½Þ¸Ä£ï¿½É¾ï¿½ï¿½ï¿½ï¿½Ô­ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ child.transform.localScale = ... ï¿½ï¿½Ò»ï¿½ï¿½ ---
 
-                    if (i == 0)
+                    // === ï¿½ï¿½ï¿½Â´ï¿½ï¿½ë£ºï¿½ã²¥ tracker ï¿½ï¿½×ªï¿½ï¿½ï¿½ï¿½ ===
+                    if (trackerDataEventChannel != null)
                     {
-                        ProcessTrackerRotation(location.pose.Orientation.ToQuat());
+                        trackerDataEventChannel.BroadcastTrackerRotation(i, trackerRotation);
                     }
                 }
             }
         }
 #endif
-    }
-
-    // ProcessTrackerRotation ·½·¨±£³Ö²»±ä
-    private void ProcessTrackerRotation(Quaternion currentRotation)
-    {
-        if (InteractionStateManager.Instance == null || !InteractionStateManager.Instance.IsAdjustmentModeActive)
-        {
-            return;
-        }
-        float currentYAngle = currentRotation.eulerAngles.y;
-        if (isFirstFrameForRotation)
-        {
-            previousYAngle = currentYAngle;
-            isFirstFrameForRotation = false;
-            return;
-        }
-        float deltaAngle = Mathf.DeltaAngle(previousYAngle, currentYAngle);
-        totalYRotation += deltaAngle;
-        previousYAngle = currentYAngle;
-        totalYRotation = Mathf.Clamp(totalYRotation, 0f, 720f);
-        float progress = totalYRotation / 720f;
-        if (ProgressManager.Instance != null)
-        {
-            ProgressManager.Instance.SetProgress(progress);
-        }
-        else
-        {
-            Debug.LogWarning("ProgressManager instance not found in the scene.");
-        }
     }
 }

@@ -1,72 +1,57 @@
 using UnityEngine;
-using System.Collections; // ĞèÒªÕâ¸öÀ´Ê¹ÓÃĞ­³Ì (IEnumerator)
+using System.Collections; // ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½Ê¹ï¿½ï¿½Ğ­ï¿½ï¿½ (IEnumerator)
 using System.Collections.Generic;
 
 public class StatefulRendererToggler : MonoBehaviour
 {
     private List<Renderer> allRenderers;
-    private bool isInitialized = false; // Ìí¼ÓÒ»¸ö±êÖ¾Î»£¬·ÀÖ¹ÖØ¸´³õÊ¼»¯
+    private bool isInitialized = false; // ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½Ö¾Î»ï¿½ï¿½ï¿½ï¿½Ö¹ï¿½Ø¸ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½
 
     void Awake()
     {
-        // ÔÚAwakeÖĞ£¬ÎÒÃÇÖ»³õÊ¼»¯ÁĞ±í£¬µ«²»Ìî³äËü
+        // ï¿½ï¿½Awakeï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½Ö»ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½Ğ±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         allRenderers = new List<Renderer>();
     }
 
     void OnEnable()
     {
-        // ¶©ÔÄÊÂ¼ş
-        InteractionStateManager.OnAdjustmentModeChanged += HandleModeChange;
-
-        // Èç¹ûÒÑ¾­³õÊ¼»¯¹ıÁË£¬Á¢¼´ÓÃµ±Ç°×´Ì¬¸üĞÂÒ»´Î
-        // ÕâÍ¨³£·¢ÉúÔÚÎïÌå±»½ûÓÃºóÓÖÖØĞÂÆôÓÃµÄÇé¿ö
-        if (isInitialized && InteractionStateManager.Instance != null)
-        {
-            HandleModeChange(InteractionStateManager.Instance.IsAdjustmentModeActive);
-        }
+        // è®¢é˜… DynamicBindingManager çš„ç»‘å®šçŠ¶æ€å˜åŒ–äº‹ä»¶
+        DynamicBindingManager.OnBindingStateChanged += HandleModeChange;
     }
 
     void OnDisable()
     {
-        // È¡Ïû¶©ÔÄ
-        InteractionStateManager.OnAdjustmentModeChanged -= HandleModeChange;
+        // å–æ¶ˆè®¢é˜…
+        DynamicBindingManager.OnBindingStateChanged -= HandleModeChange;
     }
 
-    // Start·½·¨ÏÖÔÚÓÃÀ´Æô¶¯ÎÒÃÇµÄÑÓ³Ù³õÊ¼»¯Ğ­³Ì
+    // Startï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Çµï¿½ï¿½Ó³Ù³ï¿½Ê¼ï¿½ï¿½Ğ­ï¿½ï¿½
     IEnumerator Start()
     {
-        // --- ºËĞÄĞŞ¸´£ºµÈ´ıÒ»Ö¡ ---
-        // Õâ»áÔİÍ£´ËĞ­³ÌµÄÖ´ĞĞ£¬Ö±µ½ÏÂÒ»Ö¡µÄUpdateÖ®Ç°¡£
-        // ´ËÊ±£¬ËùÓĞÆäËû½Å±¾µÄAwake()ºÍStart()·½·¨¶¼ÒÑÖ´ĞĞÍê±Ï¡£
+        // --- ï¿½ï¿½ï¿½ï¿½ï¿½Ş¸ï¿½ï¿½ï¿½ï¿½È´ï¿½Ò»Ö¡ ---
+        // ï¿½ï¿½ï¿½ï¿½ï¿½Í£ï¿½ï¿½Ğ­ï¿½Ìµï¿½Ö´ï¿½Ğ£ï¿½Ö±ï¿½ï¿½ï¿½ï¿½Ò»Ö¡ï¿½ï¿½UpdateÖ®Ç°ï¿½ï¿½
+        // ï¿½ï¿½Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Å±ï¿½ï¿½ï¿½Awake()ï¿½ï¿½Start()ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ï¿½Ï¡ï¿½
         yield return null;
 
-        // --- ÏÖÔÚ£¬ÎÒÃÇ¿ÉÒÔ°²È«µØËÑ¼¯ËùÓĞäÖÈ¾Æ÷ÁË ---
-        // Çå¿ÕÁĞ±íÒÔ·ÀÍòÒ»£¨ÀıÈçÔÚ±à¼­Æ÷ÖĞ£©
+        // --- ï¿½ï¿½ï¿½Ú£ï¿½ï¿½ï¿½ï¿½Ç¿ï¿½ï¿½Ô°ï¿½È«ï¿½ï¿½ï¿½Ñ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¾ï¿½ï¿½ï¿½ï¿½ ---
+        // ï¿½ï¿½ï¿½ï¿½Ğ±ï¿½ï¿½Ô·ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú±à¼­ï¿½ï¿½ï¿½Ğ£ï¿½
         allRenderers.Clear();
-        // ËÑ¼¯´ËÎïÌå¼°ÆäËùÓĞ×ÓÎïÌå£¨°üÀ¨ÏÖÔÚÒÑ¾­´æÔÚµÄÔ²»·£©ÉÏµÄËùÓĞäÖÈ¾Æ÷
+        // ï¿½Ñ¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½å¼°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½å£¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¾ï¿½ï¿½ï¿½ï¿½Úµï¿½Ô²ï¿½ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¾ï¿½ï¿½
         allRenderers.AddRange(GetComponentsInChildren<Renderer>(true));
 
-        // ±ê¼ÇÎªÒÑ³õÊ¼»¯
+        // ï¿½ï¿½ï¿½Îªï¿½Ñ³ï¿½Ê¼ï¿½ï¿½
         isInitialized = true;
 
-        // ×îºó£¬Ó¦ÓÃÒ»´Î³õÊ¼×´Ì¬
-        if (InteractionStateManager.Instance != null)
-        {
-            HandleModeChange(InteractionStateManager.Instance.IsAdjustmentModeActive);
-        }
-        else
-        {
-            // Èç¹û×´Ì¬¹ÜÀíÆ÷²»´æÔÚ£¬Ä¬ÈÏÒş²Ø
-            HandleModeChange(false);
-        }
+        // åˆå§‹çŠ¶æ€ï¼šé»˜è®¤ç¦ç”¨ï¼ˆæ²¡æœ‰ç»‘å®šï¼‰
+        HandleModeChange(false);
     }
 
     /// <summary>
-    /// µ±´ÓInteractionStateManager½ÓÊÕµ½ÊÂ¼şÊ±£¬´Ë·½·¨±»µ÷ÓÃ¡£
+    /// ï¿½ï¿½ï¿½ï¿½InteractionStateManagerï¿½ï¿½ï¿½Õµï¿½ï¿½Â¼ï¿½Ê±ï¿½ï¿½ï¿½Ë·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¡ï¿½
     /// </summary>
     private void HandleModeChange(bool isModeActive)
     {
-        // Èç¹û»¹Ã»³õÊ¼»¯Íê³É£¬Ôò²»Ö´ĞĞÈÎºÎ²Ù×÷
+        // ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½É£ï¿½ï¿½ï¿½Ö´ï¿½ï¿½ï¿½ÎºÎ²ï¿½ï¿½ï¿½
         if (!isInitialized || allRenderers == null) return;
 
         foreach (var renderer in allRenderers)

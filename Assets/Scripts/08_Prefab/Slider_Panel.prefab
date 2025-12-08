@@ -651,6 +651,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrabHandlerFeedback
   canvasTransform: {fileID: 8214555811630799640}
+  bindingRequestChannel: {fileID: 11400000, guid: fb43f3db29aca78469bf586323de29b4, type: 2}
   grabScale: {x: 0.001, y: 0.0019, z: 0.05}
   transitionDuration: 0.2
 --- !u!1 &8689866940715647453
