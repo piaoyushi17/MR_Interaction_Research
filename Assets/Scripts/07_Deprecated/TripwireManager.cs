@@ -77,6 +77,15 @@ public class TripwireManager : MonoBehaviour
     // --- ��������ײ����߼� ---
     private void OnTriggerEnter(Collider other)
     {
+        // 检查当前模式，如果是 DynamicBindingInput 模式，不处理解绑逻辑
+        if (GameManager.Instance != null &&
+            GameManager.Instance.GetCurrentMode() == SliderParameterConfig.InteractionMode.DynamicBindingInput)
+        {
+            // DynamicBindingInput 模式下禁用双击解绑功能
+            // TODO: 未来可以在这里实现替代的解绑方式
+            return;
+        }
+
         // 1. �����ײ�������Ƿ������ǵ��ֲ�������
         if (other.CompareTag(HandInteractorTag))
         {
