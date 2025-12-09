@@ -5457,7 +5457,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   currentMode: 1
-  modeSequence: 030000000100000002000000
+  modeSequence: 010000000300000002000000
   currentModeIndex: 0
   parameterConfig: {fileID: 11400000, guid: 90428c4ec607fe5499097307e5b276c3, type: 2}
 --- !u!4 &1238621083

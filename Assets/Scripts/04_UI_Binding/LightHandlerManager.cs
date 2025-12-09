@@ -227,6 +227,9 @@ public class LightHandlerManager : MonoBehaviour
         // 实例化 Slider_Panel
         sliderPanelInstance = Instantiate(sliderPanelPrefab, spawnPosition, spawnRotation);
 
+        // 根据当前模式配置 grab handler 的可用性
+        ConfigureGrabHandlerByMode(sliderPanelInstance);
+
         // 让 panel 朝向相机
         Camera mainCamera = Camera.main;
         if (mainCamera != null)
@@ -684,6 +687,78 @@ public class LightHandlerManager : MonoBehaviour
         }
 
         Debug.LogWarning($"[LightHandlerManager] Tracker {trackerIndex} not found in scene");
+        return null;
+    }
+
+    /// <summary>
+    /// 根据当前模式配置 grab handler 的组件启用状态
+    /// </summary>
+    private void ConfigureGrabHandlerByMode(GameObject panelInstance)
+    {
+        if (panelInstance == null)
+        {
+            Debug.LogWarning("[LightHandlerManager] Panel instance is null, cannot configure grab handler");
+            return;
+        }
+
+        // 查找 Canvas_grab_handler 对象
+        Transform canvasGrabHandler = FindCanvasGrabHandler(panelInstance.transform);
+        if (canvasGrabHandler == null)
+        {
+            Debug.LogWarning("[LightHandlerManager] Canvas_grab_handler not found in panel");
+            return;
+        }
+
+        // 获取当前模式
+        SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
+
+        // 只在 DynamicBindingInput 模式下启用组件
+        bool shouldEnable = (currentMode == SliderParameterConfig.InteractionMode.DynamicBindingInput);
+
+        // 获取 MeshRenderer 组件
+        MeshRenderer meshRenderer = canvasGrabHandler.GetComponent<MeshRenderer>();
+        if (meshRenderer != null)
+        {
+            meshRenderer.enabled = shouldEnable;
+            Debug.Log($"[LightHandlerManager] MeshRenderer on Canvas_grab_handler: {(shouldEnable ? "enabled" : "disabled")} (mode: {currentMode})");
+        }
+
+        // 获取 XRGrabInteractable 组件
+        UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable grabInteractable =
+            canvasGrabHandler.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+        if (grabInteractable != null)
+        {
+            grabInteractable.enabled = shouldEnable;
+            Debug.Log($"[LightHandlerManager] XRGrabInteractable on Canvas_grab_handler: {(shouldEnable ? "enabled" : "disabled")} (mode: {currentMode})");
+        }
+
+        if (meshRenderer == null && grabInteractable == null)
+        {
+            Debug.LogWarning("[LightHandlerManager] Neither MeshRenderer nor XRGrabInteractable found on Canvas_grab_handler");
+        }
+    }
+
+    /// <summary>
+    /// 递归查找 Canvas_grab_handler 对象
+    /// </summary>
+    private Transform FindCanvasGrabHandler(Transform parent)
+    {
+        // 检查当前对象
+        if (parent.name == "Canvas_grab_handler")
+        {
+            return parent;
+        }
+
+        // 递归查找子对象
+        foreach (Transform child in parent)
+        {
+            Transform result = FindCanvasGrabHandler(child);
+            if (result != null)
+            {
+                return result;
+            }
+        }
+
         return null;
     }
 }
