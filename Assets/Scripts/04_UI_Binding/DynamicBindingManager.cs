@@ -56,6 +56,40 @@ public class DynamicBindingManager : MonoBehaviour
     private float previousYAngle = 0f;
     private float totalYRotation = 0f;
 
+    // === Slider 切换相关（状态机模式）===
+    private GameObject sliderBg0;  // 左倾选择的 slider
+    private GameObject sliderBg1;  // 右倾选择的 slider
+
+    // 状态机
+    private enum TiltState
+    {
+        Adjusting,  // 调节模式：水平旋转调节当前激活的slider
+        Selecting   // 选择模式：倾斜选择要调节哪个slider
+    }
+    private TiltState currentTiltState = TiltState.Adjusting;
+
+    [Header("Tilt Selection Settings")]
+    [Tooltip("进入选择模式的倾斜角度阈值（度）")]
+    [SerializeField] private float tiltThreshold = 15f;
+    [Tooltip("回到调节模式的回正角度阈值（度）")]
+    [SerializeField] private float returnThreshold = 5f;
+    [Tooltip("倾斜方向判断的死区（避免中心抖动）")]
+    [SerializeField] private float directionDeadzone = 0.2f;
+
+    [Header("Debug Visualization")]
+    [Tooltip("是否显示 tracker 的 XYZ 轴线（用于调试）")]
+    [SerializeField] private bool showDebugAxes = true;
+    [Tooltip("调试轴线的长度")]
+    [SerializeField] private float debugAxisLength = 0.2f;
+    [Tooltip("调试轴线的宽度")]
+    [SerializeField] private float debugAxisWidth = 0.005f;
+
+    // LineRenderer 用于绘制轴线
+    private LineRenderer xAxisLine;
+    private LineRenderer yAxisLine;
+    private LineRenderer zAxisLine;
+    private GameObject debugAxesContainer;
+
     private void Start()
     {
         mainCamera = Camera.main;
@@ -79,6 +113,12 @@ public class DynamicBindingManager : MonoBehaviour
         {
             trackerDataChannel.OnTrackerRotationUpdated += OnTrackerRotationReceived;
         }
+
+        // 订阅 tracker 实例化事件，用于调试可视化
+        if (showDebugAxes)
+        {
+            ObjectTrackerManager.OnTrackerObjectInstantiated += OnTrackerInstantiatedForDebug;
+        }
     }
 
     private void OnDisable()
@@ -93,6 +133,12 @@ public class DynamicBindingManager : MonoBehaviour
         {
             trackerDataChannel.OnTrackerRotationUpdated -= OnTrackerRotationReceived;
         }
+
+        // 取消订阅 tracker 实例化事件
+        ObjectTrackerManager.OnTrackerObjectInstantiated -= OnTrackerInstantiatedForDebug;
+
+        // 清理调试轴线
+        CleanupDebugAxes();
     }
 
     /// <summary>
@@ -163,6 +209,15 @@ public class DynamicBindingManager : MonoBehaviour
         isFirstFrame = true;
         totalYRotation = boundSlider.value * fullRotationDegrees;
 
+        // 查找 slider_bg0 和 slider_bg1 对象
+        FindSliderBackgrounds(sliderPanel);
+
+        // 如果启用了调试且轴线还未创建，现在创建
+        if (showDebugAxes && debugAxesContainer == null)
+        {
+            CreateDebugAxes();
+        }
+
         Debug.Log($"[DynamicBindingManager] Binding established: Tracker {trackerIndex} → {targetSliderType} slider (current value: {boundSlider.value:F2})");
 
         // 广播绑定状态变化事件
@@ -204,9 +259,17 @@ public class DynamicBindingManager : MonoBehaviour
         boundTrackerIndex = -1;
         boundSliderPanel = null;
         boundSlider = null;
-        boundTrackerTransform = null;
+        // 注意：不清除 boundTrackerTransform，因为调试轴线还需要它
         isFirstFrame = true;
         totalYRotation = 0f;
+        previousYAngle = 0f;
+
+        // 重置状态机
+        currentTiltState = TiltState.Adjusting;
+
+        // 清除 slider 背景引用
+        sliderBg0 = null;
+        sliderBg1 = null;
 
         // 广播绑定状态变化事件
         OnBindingStateChanged?.Invoke(false);
@@ -238,19 +301,36 @@ public class DynamicBindingManager : MonoBehaviour
             return;
         }
 
-        // 计算角度变化
-        float deltaAngle = Mathf.DeltaAngle(previousYAngle, currentYAngle);
-        totalYRotation += deltaAngle;
+        // 根据 tracker 的倾斜处理状态机（只在 DynamicBindingInput 模式下）
+        if (GameManager.Instance != null &&
+            GameManager.Instance.GetCurrentMode() == SliderParameterConfig.InteractionMode.DynamicBindingInput)
+        {
+            HandleTiltStateMachine(rotation);
+        }
+
+        // 只有在 Adjusting 状态下才根据水平旋转调节 slider 值
+        if (currentTiltState == TiltState.Adjusting)
+        {
+            // 计算 Y 轴角度变化（用于调节 slider 值）
+            float deltaYAngle = Mathf.DeltaAngle(previousYAngle, currentYAngle);
+
+            // 过滤极小抖动
+            if (Mathf.Abs(deltaYAngle) > 0.01f)
+            {
+                totalYRotation += deltaYAngle;
+
+                // 限制旋转范围
+                totalYRotation = Mathf.Clamp(totalYRotation, 0f, fullRotationDegrees);
+
+                // 转换为 0-1 的进度值
+                float normalizedValue = totalYRotation / fullRotationDegrees;
+
+                // 设置 slider 值（这会触发 Slider_Controller 的所有副作用）
+                boundSlider.value = normalizedValue;
+            }
+        }
+
         previousYAngle = currentYAngle;
-
-        // 限制旋转范围
-        totalYRotation = Mathf.Clamp(totalYRotation, 0f, fullRotationDegrees);
-
-        // 转换为 0-1 的进度值
-        float normalizedValue = totalYRotation / fullRotationDegrees;
-
-        // 设置 slider 值（这会触发 Slider_Controller 的所有副作用）
-        boundSlider.value = normalizedValue;
     }
 
     /// <summary>
@@ -258,6 +338,12 @@ public class DynamicBindingManager : MonoBehaviour
     /// </summary>
     private void LateUpdate()
     {
+        // 更新调试轴线（无论是否建立绑定）
+        if (showDebugAxes && boundTrackerTransform != null)
+        {
+            UpdateDebugAxes();
+        }
+
         if (!isBindingActive || boundTrackerTransform == null || boundSliderPanel == null)
             return;
 
@@ -352,5 +438,286 @@ public class DynamicBindingManager : MonoBehaviour
     public int GetBoundTrackerIndex()
     {
         return boundTrackerIndex;
+    }
+
+    /// <summary>
+    /// 查找 panel 中的 slider_bg0 和 slider_bg1 对象
+    /// </summary>
+    private void FindSliderBackgrounds(GameObject panel)
+    {
+        if (panel == null)
+        {
+            Debug.LogWarning("[DynamicBindingManager] Panel is null, cannot find slider backgrounds");
+            return;
+        }
+
+        // 递归查找 slider_bg0 和 slider_bg1
+        sliderBg0 = FindChildByName(panel.transform, "slider_bg0");
+        sliderBg1 = FindChildByName(panel.transform, "slider_bg1");
+
+        if (sliderBg0 == null)
+        {
+            Debug.LogWarning("[DynamicBindingManager] slider_bg0 not found in panel");
+        }
+        else
+        {
+            Debug.Log($"[DynamicBindingManager] Found slider_bg0: {sliderBg0.name}");
+        }
+
+        if (sliderBg1 == null)
+        {
+            Debug.LogWarning("[DynamicBindingManager] slider_bg1 not found in panel");
+        }
+        else
+        {
+            Debug.Log($"[DynamicBindingManager] Found slider_bg1: {sliderBg1.name}");
+        }
+
+        // 初始状态：默认启用 slider_bg0，处于 Adjusting 状态
+        if (sliderBg0 != null) sliderBg0.SetActive(true);
+        if (sliderBg1 != null) sliderBg1.SetActive(false);
+
+        // 重置状态机
+        currentTiltState = TiltState.Adjusting;
+
+        Debug.Log("[DynamicBindingManager] Initial state: slider_bg0 active, ready to adjust");
+    }
+
+    /// <summary>
+    /// 递归查找指定名称的子对象
+    /// </summary>
+    private GameObject FindChildByName(Transform parent, string name)
+    {
+        if (parent.name == name)
+        {
+            return parent.gameObject;
+        }
+
+        foreach (Transform child in parent)
+        {
+            GameObject result = FindChildByName(child, name);
+            if (result != null)
+            {
+                return result;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// 当 tracker 实例化时创建调试轴线
+    /// </summary>
+    private void OnTrackerInstantiatedForDebug(int index, GameObject trackerObject)
+    {
+        // 只为第一个 tracker 创建调试轴线
+        if (index != 0 || trackerObject == null)
+            return;
+
+        // 保存 tracker transform 引用
+        TrackerIdentifier identifier = trackerObject.GetComponent<TrackerIdentifier>();
+        if (identifier != null)
+        {
+            boundTrackerTransform = identifier.transform;
+            Debug.Log($"[DynamicBindingManager] Tracker {index} instantiated, creating debug axes");
+            CreateDebugAxes();
+        }
+    }
+
+    /// <summary>
+    /// 创建调试轴线的 LineRenderer
+    /// </summary>
+    private void CreateDebugAxes()
+    {
+        if (boundTrackerTransform == null)
+            return;
+
+        // 创建容器对象
+        debugAxesContainer = new GameObject("DebugAxes");
+        debugAxesContainer.transform.SetParent(boundTrackerTransform);
+        debugAxesContainer.transform.localPosition = Vector3.zero;
+        debugAxesContainer.transform.localRotation = Quaternion.identity;
+
+        // 创建 X 轴线（红色）
+        xAxisLine = CreateAxisLine("XAxis", Color.red, debugAxesContainer.transform);
+
+        // 创建 Y 轴线（绿色）
+        yAxisLine = CreateAxisLine("YAxis", Color.green, debugAxesContainer.transform);
+
+        // 创建 Z 轴线（蓝色）
+        zAxisLine = CreateAxisLine("ZAxis", Color.blue, debugAxesContainer.transform);
+
+        Debug.Log("[DynamicBindingManager] Debug axes created successfully");
+    }
+
+    /// <summary>
+    /// 创建单个轴线的 LineRenderer
+    /// </summary>
+    private LineRenderer CreateAxisLine(string name, Color color, Transform parent)
+    {
+        GameObject lineObj = new GameObject(name);
+        lineObj.transform.SetParent(parent);
+        lineObj.transform.localPosition = Vector3.zero;
+
+        LineRenderer line = lineObj.AddComponent<LineRenderer>();
+
+        // 设置材质（使用 Unity 默认的 Sprites/Default 材质）
+        line.material = new Material(Shader.Find("Sprites/Default"));
+
+        // 设置颜色
+        line.startColor = color;
+        line.endColor = color;
+
+        // 设置宽度
+        line.startWidth = debugAxisWidth;
+        line.endWidth = debugAxisWidth;
+
+        // 设置位置数量
+        line.positionCount = 2;
+
+        // 其他设置
+        line.useWorldSpace = true;
+
+        return line;
+    }
+
+    /// <summary>
+    /// 更新调试轴线的位置
+    /// </summary>
+    private void UpdateDebugAxes()
+    {
+        if (boundTrackerTransform == null || xAxisLine == null || yAxisLine == null || zAxisLine == null)
+            return;
+
+        Vector3 origin = boundTrackerTransform.position;
+
+        // 更新 X 轴（红色）
+        xAxisLine.SetPosition(0, origin);
+        xAxisLine.SetPosition(1, origin + boundTrackerTransform.right * debugAxisLength);
+
+        // 更新 Y 轴（绿色）
+        yAxisLine.SetPosition(0, origin);
+        yAxisLine.SetPosition(1, origin + boundTrackerTransform.up * debugAxisLength);
+
+        // 更新 Z 轴（蓝色）
+        zAxisLine.SetPosition(0, origin);
+        zAxisLine.SetPosition(1, origin + boundTrackerTransform.forward * debugAxisLength);
+    }
+
+    /// <summary>
+    /// 清理调试轴线
+    /// </summary>
+    private void CleanupDebugAxes()
+    {
+        if (debugAxesContainer != null)
+        {
+            Destroy(debugAxesContainer);
+            debugAxesContainer = null;
+        }
+
+        xAxisLine = null;
+        yAxisLine = null;
+        zAxisLine = null;
+    }
+
+    /// <summary>
+    /// 状态机：处理倾斜选择和回正调节
+    /// </summary>
+    private void HandleTiltStateMachine(Quaternion rotation)
+    {
+        // 如果没有找到两个 slider 对象或 tracker，不进行处理
+        if (sliderBg0 == null || sliderBg1 == null || boundTrackerTransform == null || mainCamera == null)
+        {
+            return;
+        }
+
+        // A. 计算相对于头部的参考方向
+        Vector3 directionToHead = (mainCamera.transform.position - boundTrackerTransform.position).normalized;
+        Vector3 referenceRight = Vector3.Cross(Vector3.up, directionToHead); // 计算相对右方向
+
+        // B. 计算倾斜角度（绝对值）
+        Vector3 trackerUp = rotation * Vector3.up;
+        float tiltAngle = Vector3.Angle(Vector3.up, trackerUp);
+
+        // C. 计算倾斜方向（点积）
+        // Dot > 0 为右倾（指向 referenceRight），Dot < 0 为左倾
+        float tiltDirection = Vector3.Dot(trackerUp, referenceRight);
+
+        // --- 状态机逻辑 ---
+        if (currentTiltState == TiltState.Adjusting)
+        {
+            // 调节模式：检测是否发生大幅度倾斜，进入选择模式
+            if (tiltAngle > tiltThreshold)
+            {
+                currentTiltState = TiltState.Selecting;
+
+                // 判断选择哪个 slider
+                if (tiltDirection < 0)
+                {
+                    SelectSlider(0); // 向左倾斜
+                }
+                else
+                {
+                    SelectSlider(1); // 向右倾斜
+                }
+
+                Debug.Log($"[DynamicBindingManager] Entered Selecting state (tilt angle: {tiltAngle:F1}°, direction: {(tiltDirection < 0 ? "Left" : "Right")})");
+            }
+        }
+        else if (currentTiltState == TiltState.Selecting)
+        {
+            // 选择模式：检测是否回正
+            if (tiltAngle < returnThreshold)
+            {
+                currentTiltState = TiltState.Adjusting;
+
+                // 重要：重置 previousYAngle，防止倾斜时的旋转导致数值跳变
+                previousYAngle = rotation.eulerAngles.y;
+
+                Debug.Log($"[DynamicBindingManager] Returned to Adjusting state. Active slider: {(sliderBg0.activeSelf ? "bg0" : "bg1")}");
+            }
+            else
+            {
+                // 持续更新选择方向（用户可能一直歪着杯子从左甩到右）
+                // 只有当跨过中心一定程度才切换，防止中心抖动
+                if (tiltDirection < -directionDeadzone)
+                {
+                    SelectSlider(0); // 向左倾斜
+                }
+                else if (tiltDirection > directionDeadzone)
+                {
+                    SelectSlider(1); // 向右倾斜
+                }
+            }
+        }
+
+        // 调试日志
+        if (showDebugAxes && Time.frameCount % 30 == 0)
+        {
+            string activeSlider = sliderBg0.activeSelf ? "bg0" : sliderBg1.activeSelf ? "bg1" : "none";
+            Debug.Log($"[DynamicBindingManager] State: {currentTiltState}, Tilt Angle: {tiltAngle:F1}°, Direction: {tiltDirection:F2}, Active Slider: {activeSlider}");
+        }
+    }
+
+    /// <summary>
+    /// 选择并激活指定的 slider
+    /// </summary>
+    private void SelectSlider(int index)
+    {
+        bool isSlider0Active = sliderBg0.activeSelf;
+        bool isSlider1Active = sliderBg1.activeSelf;
+
+        // 如果已经是当前选中的，不重复切换
+        if (index == 0 && isSlider0Active) return;
+        if (index == 1 && isSlider1Active) return;
+
+        // 切换激活状态
+        sliderBg0.SetActive(index == 0);
+        sliderBg1.SetActive(index == 1);
+
+        Debug.Log($"[DynamicBindingManager] Selected slider: {(index == 0 ? "bg0 (Left)" : "bg1 (Right)")}");
+
+        // TODO: 可选 - 添加震动反馈
+        // 例如：InputDevices.GetDeviceAtXRNode(XRNode.RightHand).SendHapticImpulse(0, 0.1f, 0.1f);
     }
 }
