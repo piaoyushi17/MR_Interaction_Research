@@ -54,6 +54,16 @@ public class StatefulRendererToggler : MonoBehaviour
         // �����û��ʼ����ɣ���ִ���κβ���
         if (!isInitialized || allRenderers == null) return;
 
+        // 检查当前模式，如果是 DynamicBindingInput 模式且当前对象是 Tripwire，则不显示
+        bool isTripwire = gameObject.name.Contains("Tripwire");
+        if (isTripwire &&
+            GameManager.Instance != null &&
+            GameManager.Instance.GetCurrentMode() == SliderParameterConfig.InteractionMode.DynamicBindingInput)
+        {
+            Debug.Log("[StatefulRendererToggler] DynamicBindingInput mode detected on Tripwire, keeping renderers disabled");
+            isModeActive = false; // 强制禁用 Tripwire
+        }
+
         foreach (var renderer in allRenderers)
         {
             if (renderer != null)
