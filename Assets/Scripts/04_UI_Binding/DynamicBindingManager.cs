@@ -47,7 +47,9 @@ public class DynamicBindingManager : MonoBehaviour
     private bool isBindingActive = false;
     private int boundTrackerIndex = -1;
     private GameObject boundSliderPanel;
-    private UnityEngine.UI.Slider boundSlider;
+    private UnityEngine.UI.Slider boundSlider;  // 当前绑定的主 slider（用于其他模式）
+    private UnityEngine.UI.Slider slider0;      // Panel 中的第 0 个 slider
+    private UnityEngine.UI.Slider slider1;      // Panel 中的第 1 个 slider
     private Transform boundTrackerTransform;
     private Camera mainCamera;
 
@@ -170,7 +172,7 @@ public class DynamicBindingManager : MonoBehaviour
     /// </summary>
     private void BindTrackerToSlider(GameObject grabHandler, GameObject sliderPanel, int trackerIndex)
     {
-        // 查找目标类型的 slider
+        // 查找目标类型的 slider（用于非 DynamicBindingInput 模式）
         Slider_Controller[] sliders = sliderPanel.GetComponentsInChildren<Slider_Controller>();
         UnityEngine.UI.Slider targetSlider = null;
 
@@ -209,7 +211,7 @@ public class DynamicBindingManager : MonoBehaviour
         isFirstFrame = true;
         totalYRotation = boundSlider.value * fullRotationDegrees;
 
-        // 查找 slider_bg0 和 slider_bg1 对象
+        // 查找 slider_bg0、slider_bg1 以及对应的两个 slider 组件
         FindSliderBackgrounds(sliderPanel);
 
         // 如果启用了调试且轴线还未创建，现在创建
@@ -267,9 +269,11 @@ public class DynamicBindingManager : MonoBehaviour
         // 重置状态机
         currentTiltState = TiltState.Adjusting;
 
-        // 清除 slider 背景引用
+        // 清除 slider 引用
         sliderBg0 = null;
         sliderBg1 = null;
+        slider0 = null;
+        slider1 = null;
 
         // 广播绑定状态变化事件
         OnBindingStateChanged?.Invoke(false);
@@ -325,8 +329,60 @@ public class DynamicBindingManager : MonoBehaviour
                 // 转换为 0-1 的进度值
                 float normalizedValue = totalYRotation / fullRotationDegrees;
 
-                // 设置 slider 值（这会触发 Slider_Controller 的所有副作用）
-                boundSlider.value = normalizedValue;
+                // 根据当前模式和激活的 slider 设置值
+                if (GameManager.Instance != null &&
+                    GameManager.Instance.GetCurrentMode() == SliderParameterConfig.InteractionMode.DynamicBindingInput)
+                {
+                    // DynamicBindingInput 模式：根据激活的 slider_bg 决定调节哪个 slider
+                    if (sliderBg0 != null && sliderBg0.activeSelf && slider0 != null)
+                    {
+                        float oldValue = slider0.value;
+                        slider0.value = normalizedValue;
+
+                        // 每 30 帧输出一次调试信息
+                        if (Time.frameCount % 30 == 0)
+                        {
+                            Debug.Log($"[DynamicBindingManager] Adjusting slider0: delta={deltaYAngle:F2}°, totalRotation={totalYRotation:F1}°, value={oldValue:F3}→{normalizedValue:F3}");
+                        }
+                    }
+                    else if (sliderBg1 != null && sliderBg1.activeSelf && slider1 != null)
+                    {
+                        float oldValue = slider1.value;
+                        slider1.value = normalizedValue;
+
+                        // 每 30 帧输出一次调试信息
+                        if (Time.frameCount % 30 == 0)
+                        {
+                            Debug.Log($"[DynamicBindingManager] Adjusting slider1: delta={deltaYAngle:F2}°, totalRotation={totalYRotation:F1}°, value={oldValue:F3}→{normalizedValue:F3}");
+                        }
+                    }
+                    else
+                    {
+                        // 输出为什么没有调节的原因
+                        if (Time.frameCount % 30 == 0)
+                        {
+                            Debug.LogWarning($"[DynamicBindingManager] Cannot adjust slider: sliderBg0={sliderBg0?.name ?? "null"} active={sliderBg0?.activeSelf}, " +
+                                           $"sliderBg1={sliderBg1?.name ?? "null"} active={sliderBg1?.activeSelf}, " +
+                                           $"slider0={slider0?.name ?? "null"}, slider1={slider1?.name ?? "null"}");
+                        }
+                    }
+                }
+                else
+                {
+                    // 其他模式：使用 boundSlider
+                    if (boundSlider != null)
+                    {
+                        boundSlider.value = normalizedValue;
+                    }
+                }
+            }
+        }
+        else
+        {
+            // 每 30 帧输出当前状态
+            if (Time.frameCount % 30 == 0)
+            {
+                Debug.Log($"[DynamicBindingManager] Not in Adjusting state, current state: {currentTiltState}");
             }
         }
 
@@ -441,7 +497,7 @@ public class DynamicBindingManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 查找 panel 中的 slider_bg0 和 slider_bg1 对象
+    /// 查找 panel 中的 slider_bg0、slider_bg1 以及对应的 slider 组件
     /// </summary>
     private void FindSliderBackgrounds(GameObject panel)
     {
@@ -451,7 +507,7 @@ public class DynamicBindingManager : MonoBehaviour
             return;
         }
 
-        // 递归查找 slider_bg0 和 slider_bg1
+        // 递归查找 slider_bg0 和 slider_bg1（用于显示/隐藏）
         sliderBg0 = FindChildByName(panel.transform, "slider_bg0");
         sliderBg1 = FindChildByName(panel.transform, "slider_bg1");
 
@@ -473,6 +529,23 @@ public class DynamicBindingManager : MonoBehaviour
             Debug.Log($"[DynamicBindingManager] Found slider_bg1: {sliderBg1.name}");
         }
 
+        // 查找 panel 中所有的 Slider 组件（slider_bg 和 slider 是平级关系）
+        UnityEngine.UI.Slider[] allSliders = panel.GetComponentsInChildren<UnityEngine.UI.Slider>(true);
+
+        if (allSliders.Length < 2)
+        {
+            Debug.LogWarning($"[DynamicBindingManager] Expected at least 2 sliders in panel, found {allSliders.Length}");
+        }
+        else
+        {
+            // 假设前两个 slider 分别对应 bg0 和 bg1
+            slider0 = allSliders[0];
+            slider1 = allSliders[1];
+
+            Debug.Log($"[DynamicBindingManager] Found slider0: {slider0.name} (value: {slider0.value:F2})");
+            Debug.Log($"[DynamicBindingManager] Found slider1: {slider1.name} (value: {slider1.value:F2})");
+        }
+
         // 初始状态：默认启用 slider_bg0，处于 Adjusting 状态
         if (sliderBg0 != null) sliderBg0.SetActive(true);
         if (sliderBg1 != null) sliderBg1.SetActive(false);
@@ -480,7 +553,16 @@ public class DynamicBindingManager : MonoBehaviour
         // 重置状态机
         currentTiltState = TiltState.Adjusting;
 
-        Debug.Log("[DynamicBindingManager] Initial state: slider_bg0 active, ready to adjust");
+        // 初始化旋转累积值，从 slider0 的当前值开始
+        if (slider0 != null)
+        {
+            totalYRotation = slider0.value * fullRotationDegrees;
+            Debug.Log($"[DynamicBindingManager] Initial state: slider_bg0 active, ready to adjust slider0 (current value: {slider0.value:F2})");
+        }
+        else
+        {
+            Debug.Log("[DynamicBindingManager] Initial state: slider_bg0 active, ready to adjust");
+        }
     }
 
     /// <summary>
@@ -715,7 +797,18 @@ public class DynamicBindingManager : MonoBehaviour
         sliderBg0.SetActive(index == 0);
         sliderBg1.SetActive(index == 1);
 
-        Debug.Log($"[DynamicBindingManager] Selected slider: {(index == 0 ? "bg0 (Left)" : "bg1 (Right)")}");
+        // 重置旋转累积值，从新选中的 slider 当前值开始
+        // 防止切换 slider 时数值跳变
+        UnityEngine.UI.Slider activeSlider = (index == 0) ? slider0 : slider1;
+        if (activeSlider != null)
+        {
+            totalYRotation = activeSlider.value * fullRotationDegrees;
+            Debug.Log($"[DynamicBindingManager] Selected slider: {(index == 0 ? "slider0 (Left)" : "slider1 (Right)")}, current value: {activeSlider.value:F2}");
+        }
+        else
+        {
+            Debug.Log($"[DynamicBindingManager] Selected slider: {(index == 0 ? "bg0 (Left)" : "bg1 (Right)")}");
+        }
 
         // TODO: 可选 - 添加震动反馈
         // 例如：InputDevices.GetDeviceAtXRNode(XRNode.RightHand).SendHapticImpulse(0, 0.1f, 0.1f);
