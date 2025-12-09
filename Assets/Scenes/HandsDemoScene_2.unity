@@ -1253,7 +1253,7 @@ Transform:
   m_GameObject: {fileID: 234254015}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7472309, y: 0.03658255, z: -0.13664739, w: 0.6493345}
-  m_LocalPosition: {x: -0.2438, y: 0.0047, z: -0.0029}
+  m_LocalPosition: {x: -0.2438, y: -0.06, z: -0.0029}
   m_LocalScale: {x: 0.032344, y: 0.20000005, z: 0.061332}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3366,7 +3366,7 @@ MonoBehaviour:
   bindingRequestChannel: {fileID: 11400000, guid: fb43f3db29aca78469bf586323de29b4, type: 2}
   trackerDataChannel: {fileID: 11400000, guid: d2eea58c1d8991d4b881062344b9ceec, type: 2}
   targetSliderType: 0
-  fullRotationDegrees: 360
+  fullRotationDegrees: 120
   panelPositionOffset: {x: 0, y: 0, z: 0}
   positionSmoothSpeed: 0
   rotationSmoothSpeed: 0
@@ -5456,7 +5456,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1cb58681bb700647a65517ddec61db2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  currentMode: 3
+  currentMode: 1
+  modeSequence: 020000000100000003000000
+  currentModeIndex: 0
   parameterConfig: {fileID: 11400000, guid: 90428c4ec607fe5499097307e5b276c3, type: 2}
 --- !u!4 &1238621083
 Transform:

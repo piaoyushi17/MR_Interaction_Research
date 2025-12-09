@@ -31,9 +31,16 @@ public class Write_Data : MonoBehaviour
         SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
         Debug.Log($"[Write_Data] Current mode before switch: {currentMode}");
 
-        // 切换到 ControllerInput 模式
-        GameManager.Instance.SetCurrentMode(SliderParameterConfig.InteractionMode.ControllerInput);
-        Debug.Log($"[Write_Data] Mode switched to: {GameManager.Instance.GetCurrentMode()}");
+        // 按照配置的顺序切换到下一个模式
+        bool switchSuccess = GameManager.Instance.SwitchToNextMode();
+        if (switchSuccess)
+        {
+            Debug.Log($"[Write_Data] Mode switched to: {GameManager.Instance.GetCurrentMode()} (index: {GameManager.Instance.GetCurrentModeIndex()}/{GameManager.Instance.GetModeSequenceLength()})");
+        }
+        else
+        {
+            Debug.LogError("[Write_Data] Failed to switch mode!");
+        }
 
         // 如果场景中有 Mode_Title，刷新显示
         Mode_Title modeTitle = FindFirstObjectByType<Mode_Title>();
