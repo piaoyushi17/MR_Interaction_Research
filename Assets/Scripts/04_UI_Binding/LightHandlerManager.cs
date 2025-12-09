@@ -227,8 +227,8 @@ public class LightHandlerManager : MonoBehaviour
         // 实例化 Slider_Panel
         sliderPanelInstance = Instantiate(sliderPanelPrefab, spawnPosition, spawnRotation);
 
-        // 根据当前模式配置 grab handler 的可用性
-        ConfigureGrabHandlerByMode(sliderPanelInstance);
+        // 根据当前模式配置 grab handler 和 slider 的交互状态
+        ConfigureInteractionByMode(sliderPanelInstance);
 
         // 让 panel 朝向相机
         Camera mainCamera = Camera.main;
@@ -691,16 +691,37 @@ public class LightHandlerManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 根据当前模式配置 grab handler 的组件启用状态
+    /// 根据当前模式配置 grab handler 和 slider 的交互状态
     /// </summary>
-    private void ConfigureGrabHandlerByMode(GameObject panelInstance)
+    private void ConfigureInteractionByMode(GameObject panelInstance)
     {
         if (panelInstance == null)
         {
-            Debug.LogWarning("[LightHandlerManager] Panel instance is null, cannot configure grab handler");
+            Debug.LogWarning("[LightHandlerManager] Panel instance is null, cannot configure interactions");
             return;
         }
 
+        // 获取当前模式
+        SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
+
+        // 在 DynamicBindingInput 模式下：启用 grab handler，禁用 slider 手势交互
+        // 在其他模式下：禁用 grab handler，启用 slider 手势交互
+        bool isDynamicBindingMode = (currentMode == SliderParameterConfig.InteractionMode.DynamicBindingInput);
+
+        // 配置 grab handler
+        ConfigureGrabHandler(panelInstance, isDynamicBindingMode);
+
+        // 配置 slider 交互状态
+        ConfigureSliderInteraction(panelInstance, !isDynamicBindingMode);
+
+        Debug.Log($"[LightHandlerManager] Configured panel interactions for mode: {currentMode} (GrabHandler: {isDynamicBindingMode}, SliderInteraction: {!isDynamicBindingMode})");
+    }
+
+    /// <summary>
+    /// 配置 grab handler 的组件启用状态
+    /// </summary>
+    private void ConfigureGrabHandler(GameObject panelInstance, bool shouldEnable)
+    {
         // 查找 Canvas_grab_handler 对象
         Transform canvasGrabHandler = FindCanvasGrabHandler(panelInstance.transform);
         if (canvasGrabHandler == null)
@@ -709,18 +730,11 @@ public class LightHandlerManager : MonoBehaviour
             return;
         }
 
-        // 获取当前模式
-        SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
-
-        // 只在 DynamicBindingInput 模式下启用组件
-        bool shouldEnable = (currentMode == SliderParameterConfig.InteractionMode.DynamicBindingInput);
-
         // 获取 MeshRenderer 组件
         MeshRenderer meshRenderer = canvasGrabHandler.GetComponent<MeshRenderer>();
         if (meshRenderer != null)
         {
             meshRenderer.enabled = shouldEnable;
-            Debug.Log($"[LightHandlerManager] MeshRenderer on Canvas_grab_handler: {(shouldEnable ? "enabled" : "disabled")} (mode: {currentMode})");
         }
 
         // 获取 XRGrabInteractable 组件
@@ -729,13 +743,32 @@ public class LightHandlerManager : MonoBehaviour
         if (grabInteractable != null)
         {
             grabInteractable.enabled = shouldEnable;
-            Debug.Log($"[LightHandlerManager] XRGrabInteractable on Canvas_grab_handler: {(shouldEnable ? "enabled" : "disabled")} (mode: {currentMode})");
         }
 
-        if (meshRenderer == null && grabInteractable == null)
+        Debug.Log($"[LightHandlerManager] Canvas_grab_handler components: {(shouldEnable ? "enabled" : "disabled")}");
+    }
+
+    /// <summary>
+    /// 配置 slider 的交互状态
+    /// </summary>
+    private void ConfigureSliderInteraction(GameObject panelInstance, bool shouldBeInteractable)
+    {
+        // 获取 panel 上所有的 Slider 组件
+        UnityEngine.UI.Slider[] sliders = panelInstance.GetComponentsInChildren<UnityEngine.UI.Slider>();
+
+        if (sliders.Length == 0)
         {
-            Debug.LogWarning("[LightHandlerManager] Neither MeshRenderer nor XRGrabInteractable found on Canvas_grab_handler");
+            Debug.LogWarning("[LightHandlerManager] No sliders found in panel");
+            return;
         }
+
+        // 设置每个 slider 的 interactable 属性
+        foreach (var slider in sliders)
+        {
+            slider.interactable = shouldBeInteractable;
+        }
+
+        Debug.Log($"[LightHandlerManager] Configured {sliders.Length} sliders: interactable = {shouldBeInteractable}");
     }
 
     /// <summary>
