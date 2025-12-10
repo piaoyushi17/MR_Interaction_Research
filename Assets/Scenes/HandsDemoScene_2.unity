@@ -3655,8 +3655,9 @@ MonoBehaviour:
   grabHandlerHeightOffset: 0.15
   positionChangeThreshold: 0.05
   positionSmoothSpeed: 5
+  rotationChangeThreshold: 10
   rotationSmoothSpeed: 5
-  horizontalRotationOnly: 1
+  horizontalRotationOnly: 0
   tiltThreshold: 15
   returnThreshold: 5
   directionDeadzone: 0.2

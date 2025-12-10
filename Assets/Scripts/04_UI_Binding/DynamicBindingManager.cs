@@ -40,9 +40,14 @@ public class DynamicBindingManager : MonoBehaviour
     [Range(0f, 20f)]
     [SerializeField] private float positionSmoothSpeed = 5f;
 
+    [Header("Rotation Follow Settings")]
+    [Tooltip("防抖动：旋转角度变化阈值（度）。小于此值的角度变化会被忽略")]
+    [Range(0f, 30f)]
+    [SerializeField] private float rotationChangeThreshold = 10f;
+
     [Tooltip("旋转跟随平滑速度（0 = 无平滑，值越大越快）")]
     [Range(0f, 20f)]
-    [SerializeField] private float rotationSmoothSpeed = 10f;
+    [SerializeField] private float rotationSmoothSpeed = 5f;
 
     [Tooltip("只在水平面旋转（忽略 Y 轴差异）")]
     [SerializeField] private bool horizontalRotationOnly = true;
@@ -66,6 +71,9 @@ public class DynamicBindingManager : MonoBehaviour
     // === 防抖动变量 ===
     private Vector3 lastValidTargetPosition;  // 上一次有效的目标位置
     private bool hasValidTargetPosition = false;  // 是否已有有效目标位置
+
+    private Quaternion lastValidTargetRotation;  // 上一次有效的目标旋转
+    private bool hasValidTargetRotation = false;  // 是否已有有效目标旋转
 
     // === Slider 切换相关（状态机模式）===
     private GameObject sliderBg0;  // 左倾选择的 slider
@@ -231,6 +239,7 @@ public class DynamicBindingManager : MonoBehaviour
 
         // 重置防抖动状态（每次绑定时重新开始）
         hasValidTargetPosition = false;
+        hasValidTargetRotation = false;
 
         // 查找 slider_bg0、slider_bg1 以及对应的两个 slider 组件
         FindSliderBackgrounds(sliderPanel);
@@ -290,6 +299,7 @@ public class DynamicBindingManager : MonoBehaviour
 
         // 重置防抖动状态
         hasValidTargetPosition = false;
+        hasValidTargetRotation = false;
 
         // 重置状态机
         currentTiltState = TiltState.Adjusting;
@@ -480,12 +490,64 @@ public class DynamicBindingManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 更新 panel 旋转：暂时禁用，先只固定位置
+    /// 更新 panel 旋转：面向头显，带防抖动
     /// </summary>
     private void UpdatePanelRotation()
     {
-        // TODO: 后续实现旋转逻辑
-        // 第一步先专注于位置固定
+        if (boundGrabHandler == null || mainCamera == null)
+            return;
+
+        // 1. 计算当前帧朝向头显的目标旋转
+        Vector3 directionToCamera = mainCamera.transform.position - boundGrabHandler.position;
+
+        // 只在水平面旋转
+        if (horizontalRotationOnly)
+        {
+            directionToCamera.y = 0f;
+        }
+
+        if (directionToCamera.sqrMagnitude < 0.001f)
+            return;
+
+        // 计算目标旋转（面向摄像机）
+        Quaternion currentTargetRotation = Quaternion.LookRotation(directionToCamera);
+        // UI 面板通常需要旋转 180° 才是正面朝向
+        currentTargetRotation *= Quaternion.Euler(0f, 180f, 0f);
+
+        // 2. 防抖动处理：检查角度变化是否超过阈值
+        if (!hasValidTargetRotation)
+        {
+            // 首次绑定，直接使用当前目标旋转
+            lastValidTargetRotation = currentTargetRotation;
+            hasValidTargetRotation = true;
+        }
+        else
+        {
+            // 计算与上次有效旋转的角度差
+            float angleDifference = Quaternion.Angle(currentTargetRotation, lastValidTargetRotation);
+
+            // 只有角度差超过阈值，才更新有效目标旋转
+            if (angleDifference > rotationChangeThreshold)
+            {
+                lastValidTargetRotation = currentTargetRotation;
+            }
+            // 否则继续使用上一次的有效旋转（忽略小角度变化）
+        }
+
+        // 3. 平滑旋转到有效目标旋转
+        if (rotationSmoothSpeed > 0f)
+        {
+            boundGrabHandler.rotation = Quaternion.Slerp(
+                boundGrabHandler.rotation,
+                lastValidTargetRotation,
+                Time.deltaTime * rotationSmoothSpeed
+            );
+        }
+        else
+        {
+            // 无平滑，直接跳转
+            boundGrabHandler.rotation = lastValidTargetRotation;
+        }
     }
 
     /// <summary>
