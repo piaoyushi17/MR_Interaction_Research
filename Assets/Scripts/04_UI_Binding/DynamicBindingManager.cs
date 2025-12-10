@@ -444,11 +444,18 @@ public class DynamicBindingManager : MonoBehaviour
 
     /// <summary>
     /// 更新 panel 位置：把 grab_handler 固定在 tracker 位置 + 高度偏移，带防抖动
+    /// 注意：在 Selecting 状态（倾斜选择 slider）时不更新位置，避免干扰用户
     /// </summary>
     private void UpdatePanelPosition()
     {
         if (boundGrabHandler == null)
             return;
+
+        // 关键检查：如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新位置
+        if (currentTiltState == TiltState.Selecting)
+        {
+            return;
+        }
 
         // 1. 计算当前帧的目标位置（tracker 位置 + 高度偏移）
         Vector3 currentTargetPosition = boundTrackerTransform.position + Vector3.up * grabHandlerHeightOffset;
@@ -491,11 +498,18 @@ public class DynamicBindingManager : MonoBehaviour
 
     /// <summary>
     /// 更新 panel 旋转：面向头显，带防抖动
+    /// 注意：在 Selecting 状态（倾斜选择 slider）时不更新旋转，避免干扰用户
     /// </summary>
     private void UpdatePanelRotation()
     {
         if (boundGrabHandler == null || mainCamera == null)
             return;
+
+        // 关键检查：如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新旋转
+        if (currentTiltState == TiltState.Selecting)
+        {
+            return;
+        }
 
         // 1. 计算当前帧朝向头显的目标旋转
         Vector3 directionToCamera = mainCamera.transform.position - boundGrabHandler.position;

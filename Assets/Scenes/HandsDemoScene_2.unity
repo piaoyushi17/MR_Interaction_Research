@@ -3653,7 +3653,7 @@ MonoBehaviour:
   targetSliderType: 0
   fullRotationDegrees: 120
   grabHandlerHeightOffset: 0.15
-  positionChangeThreshold: 0.05
+  positionChangeThreshold: 0.1
   positionSmoothSpeed: 5
   rotationChangeThreshold: 10
   rotationSmoothSpeed: 5
