@@ -362,9 +362,8 @@ public class DynamicBindingManager : MonoBehaviour
             return;
         }
 
-        // 根据 tracker 的倾斜处理状态机（只在侧面安装 + DynamicBindingInput 模式下）
-        if (!mountedOnTop &&
-            GameManager.Instance != null &&
+        // 根据 tracker 的倾斜处理状态机（只在 DynamicBindingInput 模式下）
+        if (GameManager.Instance != null &&
             GameManager.Instance.GetCurrentMode() == SliderParameterConfig.InteractionMode.DynamicBindingInput)
         {
             HandleTiltStateMachine(rotation);
@@ -475,15 +474,15 @@ public class DynamicBindingManager : MonoBehaviour
 
     /// <summary>
     /// 更新 panel 位置：把 grab_handler 固定在 tracker 位置 + 高度偏移，带防抖动
-    /// 注意：在侧面安装模式的 Selecting 状态（倾斜选择 slider）时不更新位置，避免干扰用户
+    /// 注意：在 Selecting 状态（倾斜选择 slider）时不更新位置，避免干扰用户
     /// </summary>
     private void UpdatePanelPosition()
     {
         if (boundGrabHandler == null)
             return;
 
-        // 关键检查：侧面安装模式下，如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新位置
-        if (!mountedOnTop && currentTiltState == TiltState.Selecting)
+        // 关键检查：如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新位置
+        if (currentTiltState == TiltState.Selecting)
         {
             return;
         }
@@ -529,15 +528,15 @@ public class DynamicBindingManager : MonoBehaviour
 
     /// <summary>
     /// 更新 panel 旋转：面向头显，带防抖动
-    /// 注意：在侧面安装模式的 Selecting 状态（倾斜选择 slider）时不更新旋转，避免干扰用户
+    /// 注意：在 Selecting 状态（倾斜选择 slider）时不更新旋转，避免干扰用户
     /// </summary>
     private void UpdatePanelRotation()
     {
         if (boundGrabHandler == null || mainCamera == null)
             return;
 
-        // 关键检查：侧面安装模式下，如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新旋转
-        if (!mountedOnTop && currentTiltState == TiltState.Selecting)
+        // 关键检查：如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新旋转
+        if (currentTiltState == TiltState.Selecting)
         {
             return;
         }
@@ -829,6 +828,8 @@ public class DynamicBindingManager : MonoBehaviour
 
     /// <summary>
     /// 状态机：处理倾斜选择和回正调节
+    /// 侧面安装模式：使用 Y 轴（up）判断倾斜
+    /// 顶面安装模式：使用 Z 轴（forward）判断倾斜
     /// </summary>
     private void HandleTiltStateMachine(Quaternion rotation)
     {
@@ -842,13 +843,25 @@ public class DynamicBindingManager : MonoBehaviour
         Vector3 directionToHead = (mainCamera.transform.position - boundTrackerTransform.position).normalized;
         Vector3 referenceRight = Vector3.Cross(Vector3.up, directionToHead); // 计算相对右方向
 
-        // B. 计算倾斜角度（绝对值）
-        Vector3 trackerUp = rotation * Vector3.up;
-        float tiltAngle = Vector3.Angle(Vector3.up, trackerUp);
+        // B. 根据安装模式选择不同的轴来计算倾斜
+        Vector3 trackerAxis;
+        if (mountedOnTop)
+        {
+            // 顶面安装：tracker 的 Z 轴垂直向上，倾斜时 Z 轴偏离垂直
+            trackerAxis = rotation * Vector3.forward;
+        }
+        else
+        {
+            // 侧面安装：tracker 的 Y 轴指向水杯上方，倾斜时 Y 轴偏离垂直
+            trackerAxis = rotation * Vector3.up;
+        }
+
+        // 计算倾斜角度（绝对值）
+        float tiltAngle = Vector3.Angle(Vector3.up, trackerAxis);
 
         // C. 计算倾斜方向（点积）
         // Dot > 0 为右倾（指向 referenceRight），Dot < 0 为左倾
-        float tiltDirection = Vector3.Dot(trackerUp, referenceRight);
+        float tiltDirection = Vector3.Dot(trackerAxis, referenceRight);
 
         // --- 状态机逻辑 ---
         if (currentTiltState == TiltState.Adjusting)
@@ -879,9 +892,17 @@ public class DynamicBindingManager : MonoBehaviour
                 currentTiltState = TiltState.Adjusting;
 
                 // 重要：重置 previousYAngle，防止倾斜时的旋转导致数值跳变
-                previousYAngle = rotation.eulerAngles.y;
+                // 根据安装模式使用不同的角度计算方法
+                if (mountedOnTop)
+                {
+                    previousYAngle = CalculateHorizontalXAxisRotation(rotation);
+                }
+                else
+                {
+                    previousYAngle = rotation.eulerAngles.y;
+                }
 
-                Debug.Log($"[DynamicBindingManager] Returned to Adjusting state. Active slider: {(sliderBg0.activeSelf ? "bg0" : "bg1")}");
+                Debug.Log($"[DynamicBindingManager] Returned to Adjusting state (Mode: {(mountedOnTop ? "Top" : "Side")}). Active slider: {(sliderBg0.activeSelf ? "bg0" : "bg1")}");
             }
             else
             {
@@ -902,7 +923,8 @@ public class DynamicBindingManager : MonoBehaviour
         if (showDebugAxes && Time.frameCount % 30 == 0)
         {
             string activeSlider = sliderBg0.activeSelf ? "bg0" : sliderBg1.activeSelf ? "bg1" : "none";
-            Debug.Log($"[DynamicBindingManager] State: {currentTiltState}, Tilt Angle: {tiltAngle:F1}°, Direction: {tiltDirection:F2}, Active Slider: {activeSlider}");
+            string axisUsed = mountedOnTop ? "Z-axis (forward)" : "Y-axis (up)";
+            Debug.Log($"[DynamicBindingManager] Mode: {(mountedOnTop ? "Top" : "Side")}, Axis: {axisUsed}, State: {currentTiltState}, Tilt Angle: {tiltAngle:F1}°, Direction: {tiltDirection:F2}, Active Slider: {activeSlider}");
         }
     }
 
