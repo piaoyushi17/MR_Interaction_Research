@@ -29,12 +29,16 @@ public class DynamicBindingManager : MonoBehaviour
     [SerializeField] private float fullRotationDegrees = 720f;
 
     [Header("Panel Follow Settings")]
-    [Tooltip("Panel 相对于 Tracker 的位置偏移（本地坐标）")]
-    [SerializeField] private Vector3 panelPositionOffset = new Vector3(0f, 0.3f, 0f);
+    [Tooltip("Grab Handler 相对于 Tracker 的高度偏移（正值向上，负值向下）")]
+    [SerializeField] private float grabHandlerHeightOffset = 0.05f;
+
+    [Tooltip("防抖动：位置变化阈值（米）。小于此值的抖动会被忽略")]
+    [Range(0f, 0.1f)]
+    [SerializeField] private float positionChangeThreshold = 0.01f;
 
     [Tooltip("位置跟随平滑速度（0 = 无平滑，值越大越快）")]
     [Range(0f, 20f)]
-    [SerializeField] private float positionSmoothSpeed = 10f;
+    [SerializeField] private float positionSmoothSpeed = 5f;
 
     [Tooltip("旋转跟随平滑速度（0 = 无平滑，值越大越快）")]
     [Range(0f, 20f)]
@@ -47,6 +51,7 @@ public class DynamicBindingManager : MonoBehaviour
     private bool isBindingActive = false;
     private int boundTrackerIndex = -1;
     private GameObject boundSliderPanel;
+    private Transform boundGrabHandler;         // Canvas_grab_handler 的 Transform（需要设置位置和旋转的对象）
     private UnityEngine.UI.Slider boundSlider;  // 当前绑定的主 slider（用于其他模式）
     private UnityEngine.UI.Slider slider0;      // Panel 中的第 0 个 slider
     private UnityEngine.UI.Slider slider1;      // Panel 中的第 1 个 slider
@@ -57,6 +62,10 @@ public class DynamicBindingManager : MonoBehaviour
     private bool isFirstFrame = true;
     private float previousYAngle = 0f;
     private float totalYRotation = 0f;
+
+    // === 防抖动变量 ===
+    private Vector3 lastValidTargetPosition;  // 上一次有效的目标位置
+    private bool hasValidTargetPosition = false;  // 是否已有有效目标位置
 
     // === Slider 切换相关（状态机模式）===
     private GameObject sliderBg0;  // 左倾选择的 slider
@@ -200,9 +209,18 @@ public class DynamicBindingManager : MonoBehaviour
             return;
         }
 
+        // 查找 Canvas_grab_handler（应该是 sliderPanel 的第一个子对象）
+        Transform grabHandlerTransform = sliderPanel.transform.Find("Canvas_grab_handler");
+        if (grabHandlerTransform == null)
+        {
+            Debug.LogError("[DynamicBindingManager] Failed to bind: Canvas_grab_handler not found in panel");
+            return;
+        }
+
         // 保存绑定状态
         boundTrackerIndex = trackerIndex;
         boundSliderPanel = sliderPanel;
+        boundGrabHandler = grabHandlerTransform;
         boundSlider = targetSlider;
         boundTrackerTransform = trackerTransform;
         isBindingActive = true;
@@ -210,6 +228,9 @@ public class DynamicBindingManager : MonoBehaviour
         // 重置旋转计算，从当前 slider 值开始
         isFirstFrame = true;
         totalYRotation = boundSlider.value * fullRotationDegrees;
+
+        // 重置防抖动状态（每次绑定时重新开始）
+        hasValidTargetPosition = false;
 
         // 查找 slider_bg0、slider_bg1 以及对应的两个 slider 组件
         FindSliderBackgrounds(sliderPanel);
@@ -260,11 +281,15 @@ public class DynamicBindingManager : MonoBehaviour
         isBindingActive = false;
         boundTrackerIndex = -1;
         boundSliderPanel = null;
+        boundGrabHandler = null;
         boundSlider = null;
         // 注意：不清除 boundTrackerTransform，因为调试轴线还需要它
         isFirstFrame = true;
         totalYRotation = 0f;
         previousYAngle = 0f;
+
+        // 重置防抖动状态
+        hasValidTargetPosition = false;
 
         // 重置状态机
         currentTiltState = TiltState.Adjusting;
@@ -400,7 +425,7 @@ public class DynamicBindingManager : MonoBehaviour
             UpdateDebugAxes();
         }
 
-        if (!isBindingActive || boundTrackerTransform == null || boundSliderPanel == null)
+        if (!isBindingActive || boundTrackerTransform == null || boundGrabHandler == null)
             return;
 
         UpdatePanelPosition();
@@ -408,66 +433,59 @@ public class DynamicBindingManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 更新 panel 位置：跟随 tracker + 偏移
+    /// 更新 panel 位置：把 grab_handler 固定在 tracker 位置 + 高度偏移，带防抖动
     /// </summary>
     private void UpdatePanelPosition()
     {
-        // 计算目标位置：tracker 位置 + 世界空间偏移（不受 tracker 旋转影响）
-        Vector3 targetPosition = boundTrackerTransform.position + panelPositionOffset;
+        if (boundGrabHandler == null)
+            return;
 
-        // 应用平滑
+        // 1. 计算当前帧的目标位置（tracker 位置 + 高度偏移）
+        Vector3 currentTargetPosition = boundTrackerTransform.position + Vector3.up * grabHandlerHeightOffset;
+
+        // 2. 防抖动处理：检查位置变化是否超过阈值
+        if (!hasValidTargetPosition)
+        {
+            // 首次绑定，直接使用当前目标位置
+            lastValidTargetPosition = currentTargetPosition;
+            hasValidTargetPosition = true;
+        }
+        else
+        {
+            // 计算与上次有效位置的距离
+            float distance = Vector3.Distance(currentTargetPosition, lastValidTargetPosition);
+
+            // 只有距离超过阈值，才更新有效目标位置
+            if (distance > positionChangeThreshold)
+            {
+                lastValidTargetPosition = currentTargetPosition;
+            }
+            // 否则继续使用上一次的有效位置（忽略小抖动）
+        }
+
+        // 3. 平滑移动到有效目标位置
         if (positionSmoothSpeed > 0f)
         {
-            boundSliderPanel.transform.position = Vector3.Lerp(
-                boundSliderPanel.transform.position,
-                targetPosition,
+            boundGrabHandler.position = Vector3.Lerp(
+                boundGrabHandler.position,
+                lastValidTargetPosition,
                 Time.deltaTime * positionSmoothSpeed
             );
         }
         else
         {
-            boundSliderPanel.transform.position = targetPosition;
+            // 无平滑，直接跳转
+            boundGrabHandler.position = lastValidTargetPosition;
         }
     }
 
     /// <summary>
-    /// 更新 panel 旋转：面向摄像机
+    /// 更新 panel 旋转：暂时禁用，先只固定位置
     /// </summary>
     private void UpdatePanelRotation()
     {
-        if (mainCamera == null)
-            return;
-
-        // 计算朝向摄像机的方向
-        Vector3 directionToCamera = mainCamera.transform.position - boundSliderPanel.transform.position;
-
-        // 只在水平面旋转
-        if (horizontalRotationOnly)
-        {
-            directionToCamera.y = 0f;
-        }
-
-        if (directionToCamera.sqrMagnitude < 0.001f)
-            return;
-
-        // 计算目标旋转
-        Quaternion targetRotation = Quaternion.LookRotation(directionToCamera);
-        // UI 面板通常需要旋转 180° 才是正面朝向
-        targetRotation *= Quaternion.Euler(0f, 180f, 0f);
-
-        // 应用平滑
-        if (rotationSmoothSpeed > 0f)
-        {
-            boundSliderPanel.transform.rotation = Quaternion.Slerp(
-                boundSliderPanel.transform.rotation,
-                targetRotation,
-                Time.deltaTime * rotationSmoothSpeed
-            );
-        }
-        else
-        {
-            boundSliderPanel.transform.rotation = targetRotation;
-        }
+        // TODO: 后续实现旋转逻辑
+        // 第一步先专注于位置固定
     }
 
     /// <summary>
