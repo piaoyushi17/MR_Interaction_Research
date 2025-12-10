@@ -3651,8 +3651,9 @@ MonoBehaviour:
   bindingRequestChannel: {fileID: 11400000, guid: fb43f3db29aca78469bf586323de29b4, type: 2}
   trackerDataChannel: {fileID: 11400000, guid: d2eea58c1d8991d4b881062344b9ceec, type: 2}
   targetSliderType: 0
+  mountedOnTop: 1
   fullRotationDegrees: 120
-  grabHandlerHeightOffset: 0.15
+  grabHandlerHeightOffset: 0.3
   positionChangeThreshold: 0.1
   positionSmoothSpeed: 5
   rotationChangeThreshold: 10

@@ -24,6 +24,10 @@ public class DynamicBindingManager : MonoBehaviour
     [SerializeField] private Slider_Light_Channel.LightParameterType targetSliderType
         = Slider_Light_Channel.LightParameterType.Intensity;
 
+    [Header("Tracker Mounting Configuration")]
+    [Tooltip("勾选此项表示 tracker 固定在水杯顶面中心（Z轴向上），不勾选表示固定在侧面（传统方式）")]
+    [SerializeField] private bool mountedOnTop = false;
+
     [Header("Rotation Mapping")]
     [Tooltip("完整旋转角度（例如 720° = 2圈 = slider 从 0 到 1）")]
     [SerializeField] private float fullRotationDegrees = 720f;
@@ -331,27 +335,54 @@ public class DynamicBindingManager : MonoBehaviour
     /// </summary>
     private void ProcessRotation(Quaternion rotation)
     {
-        float currentYAngle = rotation.eulerAngles.y;
+        // 根据安装方式选择计算角度的方法
+        float currentYAngle;
+        if (mountedOnTop)
+        {
+            // 新方式：tracker 固定在顶面，计算 X 轴在水平面上的旋转量
+            currentYAngle = CalculateHorizontalXAxisRotation(rotation);
+
+            // 调试日志：每30帧输出一次角度信息
+            if (Time.frameCount % 30 == 0)
+            {
+                Debug.Log($"[DynamicBindingManager] MountedOnTop Mode - Current angle: {currentYAngle:F2}°, Previous: {previousYAngle:F2}°");
+            }
+        }
+        else
+        {
+            // 传统方式：tracker 固定在侧面，使用 Y 轴旋转
+            currentYAngle = rotation.eulerAngles.y;
+        }
 
         if (isFirstFrame)
         {
             previousYAngle = currentYAngle;
             isFirstFrame = false;
+            Debug.Log($"[DynamicBindingManager] First frame initialized. Mode: {(mountedOnTop ? "Top-mounted" : "Side-mounted")}, Initial angle: {currentYAngle:F2}°");
             return;
         }
 
-        // 根据 tracker 的倾斜处理状态机（只在 DynamicBindingInput 模式下）
-        if (GameManager.Instance != null &&
+        // 根据 tracker 的倾斜处理状态机（只在侧面安装 + DynamicBindingInput 模式下）
+        if (!mountedOnTop &&
+            GameManager.Instance != null &&
             GameManager.Instance.GetCurrentMode() == SliderParameterConfig.InteractionMode.DynamicBindingInput)
         {
             HandleTiltStateMachine(rotation);
         }
 
-        // 只有在 Adjusting 状态下才根据水平旋转调节 slider 值
-        if (currentTiltState == TiltState.Adjusting)
+        // 根据水平旋转调节 slider 值
+        // 顶面安装模式：直接调节，不受状态机限制
+        // 侧面安装模式：只有在 Adjusting 状态下才调节
+        if (mountedOnTop || currentTiltState == TiltState.Adjusting)
         {
-            // 计算 Y 轴角度变化（用于调节 slider 值）
+            // 计算角度变化（用于调节 slider 值）
             float deltaYAngle = Mathf.DeltaAngle(previousYAngle, currentYAngle);
+
+            // 调试日志：每30帧输出一次角度变化信息
+            if (mountedOnTop && Time.frameCount % 30 == 0)
+            {
+                Debug.Log($"[DynamicBindingManager] Delta angle: {deltaYAngle:F3}°, Total rotation: {totalYRotation:F1}°, Threshold: 0.01°");
+            }
 
             // 过滤极小抖动
             if (Mathf.Abs(deltaYAngle) > 0.01f)
@@ -444,15 +475,15 @@ public class DynamicBindingManager : MonoBehaviour
 
     /// <summary>
     /// 更新 panel 位置：把 grab_handler 固定在 tracker 位置 + 高度偏移，带防抖动
-    /// 注意：在 Selecting 状态（倾斜选择 slider）时不更新位置，避免干扰用户
+    /// 注意：在侧面安装模式的 Selecting 状态（倾斜选择 slider）时不更新位置，避免干扰用户
     /// </summary>
     private void UpdatePanelPosition()
     {
         if (boundGrabHandler == null)
             return;
 
-        // 关键检查：如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新位置
-        if (currentTiltState == TiltState.Selecting)
+        // 关键检查：侧面安装模式下，如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新位置
+        if (!mountedOnTop && currentTiltState == TiltState.Selecting)
         {
             return;
         }
@@ -498,15 +529,15 @@ public class DynamicBindingManager : MonoBehaviour
 
     /// <summary>
     /// 更新 panel 旋转：面向头显，带防抖动
-    /// 注意：在 Selecting 状态（倾斜选择 slider）时不更新旋转，避免干扰用户
+    /// 注意：在侧面安装模式的 Selecting 状态（倾斜选择 slider）时不更新旋转，避免干扰用户
     /// </summary>
     private void UpdatePanelRotation()
     {
         if (boundGrabHandler == null || mainCamera == null)
             return;
 
-        // 关键检查：如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新旋转
-        if (currentTiltState == TiltState.Selecting)
+        // 关键检查：侧面安装模式下，如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新旋转
+        if (!mountedOnTop && currentTiltState == TiltState.Selecting)
         {
             return;
         }
@@ -906,5 +937,50 @@ public class DynamicBindingManager : MonoBehaviour
 
         // TODO: 可选 - 添加震动反馈
         // 例如：InputDevices.GetDeviceAtXRNode(XRNode.RightHand).SendHapticImpulse(0, 0.1f, 0.1f);
+    }
+
+    /// <summary>
+    /// 计算 tracker 的 X 轴在水平面上的旋转角度（用于顶部安装模式）
+    /// 当 tracker 固定在水杯顶面中心时，Z轴垂直向上，X和Y轴构成水平面
+    /// 此函数计算 X 轴相对于世界坐标系 Z 轴正方向的旋转角度
+    /// </summary>
+    /// <param name="rotation">tracker 的旋转四元数</param>
+    /// <returns>X 轴在水平面上的旋转角度，范围 [0, 360)</returns>
+    private float CalculateHorizontalXAxisRotation(Quaternion rotation)
+    {
+        // 1. 获取 tracker 的局部 X 轴在世界坐标系中的方向
+        Vector3 trackerXAxis = rotation * Vector3.right;
+
+        // 2. 投影到水平面（Y=0平面）
+        Vector3 horizontalProjection = new Vector3(trackerXAxis.x, 0f, trackerXAxis.z);
+
+        // 调试日志：每30帧输出一次X轴方向信息
+        if (Time.frameCount % 30 == 0)
+        {
+            Debug.Log($"[DynamicBindingManager] Tracker X-axis: {trackerXAxis}, Horizontal projection: {horizontalProjection}, Magnitude: {horizontalProjection.magnitude:F4}");
+        }
+
+        // 3. 检查投影向量是否有效（避免 X 轴几乎垂直的情况）
+        if (horizontalProjection.sqrMagnitude < 0.001f)
+        {
+            // X 轴几乎垂直，返回上一次的角度以保持稳定
+            Debug.LogWarning("[DynamicBindingManager] X-axis is nearly vertical, using previous angle");
+            return previousYAngle;
+        }
+
+        // 4. 归一化投影向量
+        horizontalProjection.Normalize();
+
+        // 5. 计算相对于世界坐标系 Z 轴正方向（Vector3.forward）的角度
+        // Atan2(x, z) 返回向量 (x, z) 相对于 (0, 1) 的角度（以弧度表示）
+        float angle = Mathf.Atan2(horizontalProjection.x, horizontalProjection.z) * Mathf.Rad2Deg;
+
+        // 6. 将角度范围转换为 [0, 360)
+        if (angle < 0f)
+        {
+            angle += 360f;
+        }
+
+        return angle;
     }
 }
