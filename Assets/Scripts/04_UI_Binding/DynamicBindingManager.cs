@@ -370,17 +370,16 @@ public class DynamicBindingManager : MonoBehaviour
         }
 
         // 根据水平旋转调节 slider 值
-        // 顶面安装模式：直接调节，不受状态机限制
-        // 侧面安装模式：只有在 Adjusting 状态下才调节
-        if (mountedOnTop || currentTiltState == TiltState.Adjusting)
+        // 无论顶面还是侧面安装，都只有在 Adjusting 状态下才能调节
+        if (currentTiltState == TiltState.Adjusting)
         {
             // 计算角度变化（用于调节 slider 值）
             float deltaYAngle = Mathf.DeltaAngle(previousYAngle, currentYAngle);
 
             // 调试日志：每30帧输出一次角度变化信息
-            if (mountedOnTop && Time.frameCount % 30 == 0)
+            if (Time.frameCount % 30 == 0)
             {
-                Debug.Log($"[DynamicBindingManager] Delta angle: {deltaYAngle:F3}°, Total rotation: {totalYRotation:F1}°, Threshold: 0.01°");
+                Debug.Log($"[DynamicBindingManager] Adjusting mode - Delta angle: {deltaYAngle:F3}°, Total rotation: {totalYRotation:F1}°");
             }
 
             // 过滤极小抖动
@@ -447,7 +446,7 @@ public class DynamicBindingManager : MonoBehaviour
             // 每 30 帧输出当前状态
             if (Time.frameCount % 30 == 0)
             {
-                Debug.Log($"[DynamicBindingManager] Not in Adjusting state, current state: {currentTiltState}");
+                Debug.Log($"[DynamicBindingManager] Slider adjustment BLOCKED - Current state: {currentTiltState} (must be Adjusting to adjust slider)");
             }
         }
 
@@ -484,6 +483,11 @@ public class DynamicBindingManager : MonoBehaviour
         // 关键检查：如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新位置
         if (currentTiltState == TiltState.Selecting)
         {
+            // 调试日志：每30帧输出一次，确认位置跟随已禁用
+            if (Time.frameCount % 30 == 0)
+            {
+                Debug.Log($"[DynamicBindingManager] Position follow DISABLED (State: Selecting)");
+            }
             return;
         }
 
@@ -524,6 +528,12 @@ public class DynamicBindingManager : MonoBehaviour
             // 无平滑，直接跳转
             boundGrabHandler.position = lastValidTargetPosition;
         }
+
+        // 调试日志：每60帧输出一次，确认位置跟随正常工作
+        if (Time.frameCount % 60 == 0)
+        {
+            Debug.Log($"[DynamicBindingManager] Position follow ENABLED (State: {currentTiltState})");
+        }
     }
 
     /// <summary>
@@ -538,6 +548,11 @@ public class DynamicBindingManager : MonoBehaviour
         // 关键检查：如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新旋转
         if (currentTiltState == TiltState.Selecting)
         {
+            // 调试日志：每30帧输出一次，确认旋转跟随已禁用
+            if (Time.frameCount % 30 == 0)
+            {
+                Debug.Log($"[DynamicBindingManager] Rotation follow DISABLED (State: Selecting)");
+            }
             return;
         }
 
@@ -591,6 +606,12 @@ public class DynamicBindingManager : MonoBehaviour
         {
             // 无平滑，直接跳转
             boundGrabHandler.rotation = lastValidTargetRotation;
+        }
+
+        // 调试日志：每60帧输出一次，确认旋转跟随正常工作
+        if (Time.frameCount % 60 == 0)
+        {
+            Debug.Log($"[DynamicBindingManager] Rotation follow ENABLED (State: {currentTiltState})");
         }
     }
 
@@ -881,7 +902,7 @@ public class DynamicBindingManager : MonoBehaviour
                     SelectSlider(1); // 向右倾斜
                 }
 
-                Debug.Log($"[DynamicBindingManager] Entered Selecting state (tilt angle: {tiltAngle:F1}°, direction: {(tiltDirection < 0 ? "Left" : "Right")})");
+                Debug.Log($"[DynamicBindingManager] *** Entered Selecting state *** (tilt angle: {tiltAngle:F1}°, direction: {(tiltDirection < 0 ? "Left" : "Right")}) - Position & Rotation follow DISABLED");
             }
         }
         else if (currentTiltState == TiltState.Selecting)
@@ -902,7 +923,7 @@ public class DynamicBindingManager : MonoBehaviour
                     previousYAngle = rotation.eulerAngles.y;
                 }
 
-                Debug.Log($"[DynamicBindingManager] Returned to Adjusting state (Mode: {(mountedOnTop ? "Top" : "Side")}). Active slider: {(sliderBg0.activeSelf ? "bg0" : "bg1")}");
+                Debug.Log($"[DynamicBindingManager] *** Returned to Adjusting state *** (Mode: {(mountedOnTop ? "Top" : "Side")}) - Position & Rotation follow ENABLED. Active slider: {(sliderBg0.activeSelf ? "bg0" : "bg1")}");
             }
             else
             {
