@@ -118,6 +118,13 @@ public class GrabHandlerFeedback : MonoBehaviour
 
             if (sliderPanel != null && bindingRequestChannel != null)
             {
+                // BUG FIX: 在建立绑定时，也要恢复 Canvas 的缩放
+                // 但不恢复位置和旋转（由 DynamicBindingManager 控制）
+                if (canvasTransform != null)
+                {
+                    scaleCoroutine = StartCoroutine(AnimateScale(initialCanvasScale));
+                }
+
                 // 广播绑定请求事件
                 bindingRequestChannel.BroadcastBindingRequest(
                     this.gameObject,        // grab handler
