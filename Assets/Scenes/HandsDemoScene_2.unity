@@ -3655,11 +3655,12 @@ MonoBehaviour:
   fullRotationDegrees: 120
   grabHandlerHeightOffset: 0.3
   positionChangeThreshold: 0.1
+  containerSpacing: 0.1
   positionSmoothSpeed: 5
   rotationChangeThreshold: 10
   rotationSmoothSpeed: 5
   horizontalRotationOnly: 0
-  tiltThreshold: 15
+  tiltThreshold: 5
   returnThreshold: 5
   directionDeadzone: 0.2
   showDebugAxes: 1

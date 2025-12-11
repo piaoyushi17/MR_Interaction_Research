@@ -40,6 +40,10 @@ public class DynamicBindingManager : MonoBehaviour
     [Range(0f, 0.1f)]
     [SerializeField] private float positionChangeThreshold = 0.01f;
 
+    [Header("Slider Container Layout")]
+    [Tooltip("建立动态绑定后，两个 Slider_Container 之间的间距（米）。0 表示保持原始布局")]
+    [SerializeField] private float containerSpacing = 0.1f;
+
     [Tooltip("位置跟随平滑速度（0 = 无平滑，值越大越快）")]
     [Range(0f, 20f)]
     [SerializeField] private float positionSmoothSpeed = 5f;
@@ -247,6 +251,10 @@ public class DynamicBindingManager : MonoBehaviour
 
         // 查找 slider_bg0、slider_bg1 以及对应的两个 slider 组件
         FindSliderBackgrounds(sliderPanel);
+
+        // 调整两个 Slider_Container 的布局（从上下排列变成左右排列）
+        // 注意：anchoredPosition 是相对于 anchor 的本地坐标，与 scale 无关，可以立即调整
+        AdjustSliderContainerLayout(sliderPanel);
 
         // 如果启用了调试且轴线还未创建，现在创建
         if (showDebugAxes && debugAxesContainer == null)
@@ -670,6 +678,106 @@ public class DynamicBindingManager : MonoBehaviour
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// 调整两个 Slider_Container 的布局，从上下排列变成左右排列
+    /// 计算规则：container0的右边 与 container1的左边 之间的间距 = containerSpacing（世界空间）
+    /// </summary>
+    private void AdjustSliderContainerLayout(GameObject panel)
+    {
+        if (panel == null)
+        {
+            Debug.LogWarning("[DynamicBindingManager] Panel is null, cannot adjust container layout");
+            return;
+        }
+
+        // 如果间距为 0 或负数，保持原始布局
+        if (containerSpacing <= 0f)
+        {
+            Debug.Log("[DynamicBindingManager] Container spacing is 0, keeping original layout");
+            return;
+        }
+
+        // 查找两个 Slider_Container
+        Transform container0 = FindChildByName(panel.transform, "Slider_Container_0")?.transform;
+        Transform container1 = FindChildByName(panel.transform, "Slider_Container_1")?.transform;
+
+        if (container0 == null || container1 == null)
+        {
+            Debug.LogWarning("[DynamicBindingManager] Cannot find both Slider_Container_0 and Slider_Container_1");
+            return;
+        }
+
+        // 获取 RectTransform
+        RectTransform rect0 = container0 as RectTransform;
+        RectTransform rect1 = container1 as RectTransform;
+
+        if (rect0 == null || rect1 == null)
+        {
+            Debug.LogWarning("[DynamicBindingManager] Slider_Container components are not RectTransforms");
+            return;
+        }
+
+        // 查找 Canvas_grab_handler 和 Canvas，用于计算缩放因子
+        Transform grabHandlerTransform = panel.transform.Find("Canvas_grab_handler");
+        if (grabHandlerTransform == null)
+        {
+            Debug.LogWarning("[DynamicBindingManager] Canvas_grab_handler not found, cannot calculate spacing");
+            return;
+        }
+
+        // Canvas 应该是 Canvas_grab_handler 的第一个子对象
+        RectTransform canvasRect = null;
+        if (grabHandlerTransform.childCount > 0)
+        {
+            canvasRect = grabHandlerTransform.GetChild(0) as RectTransform;
+        }
+
+        if (canvasRect == null)
+        {
+            Debug.LogWarning("[DynamicBindingManager] Canvas RectTransform not found under Canvas_grab_handler");
+            return;
+        }
+
+        // 计算世界空间到 Canvas 局部空间的缩放因子
+        // 世界空间距离 = Canvas 局部空间距离 * grabHandler.localScale.x * canvas.localScale.x
+        // 所以：Canvas 局部空间距离 = 世界空间距离 / (grabHandler.localScale.x * canvas.localScale.x)
+        float totalScaleX = grabHandlerTransform.localScale.x * canvasRect.localScale.x;
+
+        if (Mathf.Abs(totalScaleX) < 0.0001f)
+        {
+            Debug.LogWarning("[DynamicBindingManager] Total scale X is too small, cannot calculate spacing");
+            return;
+        }
+
+        // 计算在 Canvas 局部空间中的间距（像素）
+        float spacingInCanvasSpace = containerSpacing / totalScaleX;
+
+        // 获取每个 container 的宽度（Canvas 局部空间）
+        float containerWidth0 = rect0.rect.width;
+        float containerWidth1 = rect1.rect.width;
+
+        // 调整两个容器的位置：左右排列，中间有指定的间距
+        // 目标：container0的右边 与 container1的左边 之间的间距 = spacingInCanvasSpace
+        // container0 中心 X = -(spacingInCanvasSpace/2 + containerWidth0/2)
+        // container1 中心 X = +(spacingInCanvasSpace/2 + containerWidth1/2)
+        Vector2 pos0 = rect0.anchoredPosition;
+        Vector2 pos1 = rect1.anchoredPosition;
+
+        // 设置 X 坐标，Y 坐标保持为 0（居中）
+        pos0.x = -(spacingInCanvasSpace / 2f + containerWidth0 / 2f);
+        pos0.y = 0f;
+        pos1.x = (spacingInCanvasSpace / 2f + containerWidth1 / 2f);
+        pos1.y = 0f;
+
+        rect0.anchoredPosition = pos0;
+        rect1.anchoredPosition = pos1;
+
+        Debug.Log($"[DynamicBindingManager] Adjusted Slider_Container layout:");
+        Debug.Log($"  - World spacing: {containerSpacing}m, Canvas spacing: {spacingInCanvasSpace:F2} units");
+        Debug.Log($"  - Container widths: 0={containerWidth0:F2}, 1={containerWidth1:F2}");
+        Debug.Log($"  - Container positions: 0={pos0}, 1={pos1}");
     }
 
     /// <summary>
