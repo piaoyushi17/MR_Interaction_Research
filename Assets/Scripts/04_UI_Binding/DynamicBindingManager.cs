@@ -341,12 +341,6 @@ public class DynamicBindingManager : MonoBehaviour
         {
             // 新方式：tracker 固定在顶面，计算 X 轴在水平面上的旋转量
             currentYAngle = CalculateHorizontalXAxisRotation(rotation);
-
-            // 调试日志：每30帧输出一次角度信息
-            if (Time.frameCount % 30 == 0)
-            {
-                Debug.Log($"[DynamicBindingManager] MountedOnTop Mode - Current angle: {currentYAngle:F2}°, Previous: {previousYAngle:F2}°");
-            }
         }
         else
         {
@@ -376,12 +370,6 @@ public class DynamicBindingManager : MonoBehaviour
             // 计算角度变化（用于调节 slider 值）
             float deltaYAngle = Mathf.DeltaAngle(previousYAngle, currentYAngle);
 
-            // 调试日志：每30帧输出一次角度变化信息
-            if (Time.frameCount % 30 == 0)
-            {
-                Debug.Log($"[DynamicBindingManager] Adjusting mode - Delta angle: {deltaYAngle:F3}°, Total rotation: {totalYRotation:F1}°");
-            }
-
             // 过滤极小抖动
             if (Mathf.Abs(deltaYAngle) > 0.01f)
             {
@@ -400,35 +388,11 @@ public class DynamicBindingManager : MonoBehaviour
                     // DynamicBindingInput 模式：根据激活的 slider_bg 决定调节哪个 slider
                     if (sliderBg0 != null && sliderBg0.activeSelf && slider0 != null)
                     {
-                        float oldValue = slider0.value;
                         slider0.value = normalizedValue;
-
-                        // 每 30 帧输出一次调试信息
-                        if (Time.frameCount % 30 == 0)
-                        {
-                            Debug.Log($"[DynamicBindingManager] Adjusting slider0: delta={deltaYAngle:F2}°, totalRotation={totalYRotation:F1}°, value={oldValue:F3}→{normalizedValue:F3}");
-                        }
                     }
                     else if (sliderBg1 != null && sliderBg1.activeSelf && slider1 != null)
                     {
-                        float oldValue = slider1.value;
                         slider1.value = normalizedValue;
-
-                        // 每 30 帧输出一次调试信息
-                        if (Time.frameCount % 30 == 0)
-                        {
-                            Debug.Log($"[DynamicBindingManager] Adjusting slider1: delta={deltaYAngle:F2}°, totalRotation={totalYRotation:F1}°, value={oldValue:F3}→{normalizedValue:F3}");
-                        }
-                    }
-                    else
-                    {
-                        // 输出为什么没有调节的原因
-                        if (Time.frameCount % 30 == 0)
-                        {
-                            Debug.LogWarning($"[DynamicBindingManager] Cannot adjust slider: sliderBg0={sliderBg0?.name ?? "null"} active={sliderBg0?.activeSelf}, " +
-                                           $"sliderBg1={sliderBg1?.name ?? "null"} active={sliderBg1?.activeSelf}, " +
-                                           $"slider0={slider0?.name ?? "null"}, slider1={slider1?.name ?? "null"}");
-                        }
                     }
                 }
                 else
@@ -443,11 +407,7 @@ public class DynamicBindingManager : MonoBehaviour
         }
         else
         {
-            // 每 30 帧输出当前状态
-            if (Time.frameCount % 30 == 0)
-            {
-                Debug.Log($"[DynamicBindingManager] Slider adjustment BLOCKED - Current state: {currentTiltState} (must be Adjusting to adjust slider)");
-            }
+            // Selecting 状态下，slider调节被阻止
         }
 
         previousYAngle = currentYAngle;
@@ -483,11 +443,6 @@ public class DynamicBindingManager : MonoBehaviour
         // 关键检查：如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新位置
         if (currentTiltState == TiltState.Selecting)
         {
-            // 调试日志：每30帧输出一次，确认位置跟随已禁用
-            if (Time.frameCount % 30 == 0)
-            {
-                Debug.Log($"[DynamicBindingManager] Position follow DISABLED (State: Selecting)");
-            }
             return;
         }
 
@@ -528,12 +483,6 @@ public class DynamicBindingManager : MonoBehaviour
             // 无平滑，直接跳转
             boundGrabHandler.position = lastValidTargetPosition;
         }
-
-        // 调试日志：每60帧输出一次，确认位置跟随正常工作
-        if (Time.frameCount % 60 == 0)
-        {
-            Debug.Log($"[DynamicBindingManager] Position follow ENABLED (State: {currentTiltState})");
-        }
     }
 
     /// <summary>
@@ -548,11 +497,6 @@ public class DynamicBindingManager : MonoBehaviour
         // 关键检查：如果处于 Selecting 状态（用户正在倾斜选择 slider），不更新旋转
         if (currentTiltState == TiltState.Selecting)
         {
-            // 调试日志：每30帧输出一次，确认旋转跟随已禁用
-            if (Time.frameCount % 30 == 0)
-            {
-                Debug.Log($"[DynamicBindingManager] Rotation follow DISABLED (State: Selecting)");
-            }
             return;
         }
 
@@ -607,12 +551,6 @@ public class DynamicBindingManager : MonoBehaviour
             // 无平滑，直接跳转
             boundGrabHandler.rotation = lastValidTargetRotation;
         }
-
-        // 调试日志：每60帧输出一次，确认旋转跟随正常工作
-        if (Time.frameCount % 60 == 0)
-        {
-            Debug.Log($"[DynamicBindingManager] Rotation follow ENABLED (State: {currentTiltState})");
-        }
     }
 
     /// <summary>
@@ -660,18 +598,10 @@ public class DynamicBindingManager : MonoBehaviour
         {
             Debug.LogWarning("[DynamicBindingManager] slider_bg0 not found in panel");
         }
-        else
-        {
-            Debug.Log($"[DynamicBindingManager] Found slider_bg0: {sliderBg0.name}");
-        }
 
         if (sliderBg1 == null)
         {
             Debug.LogWarning("[DynamicBindingManager] slider_bg1 not found in panel");
-        }
-        else
-        {
-            Debug.Log($"[DynamicBindingManager] Found slider_bg1: {sliderBg1.name}");
         }
 
         // 查找 panel 中所有的 Slider 组件（slider_bg 和 slider 是平级关系）
@@ -686,9 +616,6 @@ public class DynamicBindingManager : MonoBehaviour
             // 假设前两个 slider 分别对应 bg0 和 bg1
             slider0 = allSliders[0];
             slider1 = allSliders[1];
-
-            Debug.Log($"[DynamicBindingManager] Found slider0: {slider0.name} (value: {slider0.value:F2})");
-            Debug.Log($"[DynamicBindingManager] Found slider1: {slider1.name} (value: {slider1.value:F2})");
         }
 
         // 初始状态：默认启用 slider_bg0，处于 Adjusting 状态
@@ -702,11 +629,6 @@ public class DynamicBindingManager : MonoBehaviour
         if (slider0 != null)
         {
             totalYRotation = slider0.value * fullRotationDegrees;
-            Debug.Log($"[DynamicBindingManager] Initial state: slider_bg0 active, ready to adjust slider0 (current value: {slider0.value:F2})");
-        }
-        else
-        {
-            Debug.Log("[DynamicBindingManager] Initial state: slider_bg0 active, ready to adjust");
         }
     }
 
@@ -860,29 +782,46 @@ public class DynamicBindingManager : MonoBehaviour
             return;
         }
 
-        // A. 计算相对于头部的参考方向
-        Vector3 directionToHead = (mainCamera.transform.position - boundTrackerTransform.position).normalized;
-        Vector3 referenceRight = Vector3.Cross(Vector3.up, directionToHead); // 计算相对右方向
+        // 重要：使用 boundTrackerTransform.rotation 而不是传入的 rotation
+        // 因为 boundTrackerTransform.rotation 已经包含了 ObjectTrackerManager 中设置的 rotation offset
+        Quaternion actualRotation = boundTrackerTransform.rotation;
+
+        // A. 使用摄像机的右方向作为参考（用户视角的右方向）
+        // 这样无论用户用左手还是右手、站在哪个位置、看向哪里，左右判断都是一致的
+        Vector3 referenceRight = mainCamera.transform.right;
+        referenceRight.y = 0f; // 投影到水平面
+        referenceRight.Normalize();
 
         // B. 根据安装模式选择不同的轴来计算倾斜
         Vector3 trackerAxis;
         if (mountedOnTop)
         {
-            // 顶面安装：tracker 的 Z 轴垂直向上，倾斜时 Z 轴偏离垂直
-            trackerAxis = rotation * Vector3.forward;
+            // 顶面安装：tracker prefab 的 Y 轴垂直向上（因为设置了 x=90 的 offset）
+            trackerAxis = actualRotation * Vector3.up;
         }
         else
         {
-            // 侧面安装：tracker 的 Y 轴指向水杯上方，倾斜时 Y 轴偏离垂直
-            trackerAxis = rotation * Vector3.up;
+            // 侧面安装：tracker 的 Y 轴指向水杯上方
+            trackerAxis = actualRotation * Vector3.up;
         }
 
         // 计算倾斜角度（绝对值）
         float tiltAngle = Vector3.Angle(Vector3.up, trackerAxis);
 
-        // C. 计算倾斜方向（点积）
-        // Dot > 0 为右倾（指向 referenceRight），Dot < 0 为左倾
-        float tiltDirection = Vector3.Dot(trackerAxis, referenceRight);
+        // C. 计算倾斜方向（把倾斜轴投影到水平面，再判断方向）
+        Vector3 trackerAxisHorizontal = new Vector3(trackerAxis.x, 0f, trackerAxis.z);
+        if (trackerAxisHorizontal.sqrMagnitude < 0.001f)
+        {
+            // 几乎垂直，没有明显的水平分量
+            trackerAxisHorizontal = Vector3.zero;
+        }
+        else
+        {
+            trackerAxisHorizontal.Normalize();
+        }
+
+        // 点积判断方向：Dot > 0 为右倾，Dot < 0 为左倾
+        float tiltDirection = Vector3.Dot(trackerAxisHorizontal, referenceRight);
 
         // --- 状态机逻辑 ---
         if (currentTiltState == TiltState.Adjusting)
@@ -893,6 +832,7 @@ public class DynamicBindingManager : MonoBehaviour
                 currentTiltState = TiltState.Selecting;
 
                 // 判断选择哪个 slider
+                string directionDebug = tiltDirection < 0 ? "Left" : "Right";
                 if (tiltDirection < 0)
                 {
                     SelectSlider(0); // 向左倾斜
@@ -902,7 +842,7 @@ public class DynamicBindingManager : MonoBehaviour
                     SelectSlider(1); // 向右倾斜
                 }
 
-                Debug.Log($"[DynamicBindingManager] *** Entered Selecting state *** (tilt angle: {tiltAngle:F1}°, direction: {(tiltDirection < 0 ? "Left" : "Right")}) - Position & Rotation follow DISABLED");
+                Debug.Log($"[DynamicBindingManager] *** Entered Selecting state *** (tilt angle: {tiltAngle:F1}°, direction: {directionDebug}) - Position & Rotation follow DISABLED");
             }
         }
         else if (currentTiltState == TiltState.Selecting)
@@ -940,13 +880,6 @@ public class DynamicBindingManager : MonoBehaviour
             }
         }
 
-        // 调试日志
-        if (showDebugAxes && Time.frameCount % 30 == 0)
-        {
-            string activeSlider = sliderBg0.activeSelf ? "bg0" : sliderBg1.activeSelf ? "bg1" : "none";
-            string axisUsed = mountedOnTop ? "Z-axis (forward)" : "Y-axis (up)";
-            Debug.Log($"[DynamicBindingManager] Mode: {(mountedOnTop ? "Top" : "Side")}, Axis: {axisUsed}, State: {currentTiltState}, Tilt Angle: {tiltAngle:F1}°, Direction: {tiltDirection:F2}, Active Slider: {activeSlider}");
-        }
     }
 
     /// <summary>
@@ -997,17 +930,10 @@ public class DynamicBindingManager : MonoBehaviour
         // 2. 投影到水平面（Y=0平面）
         Vector3 horizontalProjection = new Vector3(trackerXAxis.x, 0f, trackerXAxis.z);
 
-        // 调试日志：每30帧输出一次X轴方向信息
-        if (Time.frameCount % 30 == 0)
-        {
-            Debug.Log($"[DynamicBindingManager] Tracker X-axis: {trackerXAxis}, Horizontal projection: {horizontalProjection}, Magnitude: {horizontalProjection.magnitude:F4}");
-        }
-
         // 3. 检查投影向量是否有效（避免 X 轴几乎垂直的情况）
         if (horizontalProjection.sqrMagnitude < 0.001f)
         {
             // X 轴几乎垂直，返回上一次的角度以保持稳定
-            Debug.LogWarning("[DynamicBindingManager] X-axis is nearly vertical, using previous angle");
             return previousYAngle;
         }
 

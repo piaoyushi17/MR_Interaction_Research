@@ -8528,7 +8528,7 @@ MonoBehaviour:
   trackerVisuals:
   - prefab: {fileID: 3801044063447335177, guid: 39fbf8a33be22ae4680ecd23a4cc52fb, type: 3}
     positionOffset: {x: 0, y: 0.03, z: -0.06}
-    rotationOffset: {x: 0, y: 0, z: 0}
+    rotationOffset: {x: 90, y: 0, z: 0}
   - prefab: {fileID: 240806936}
     positionOffset: {x: 0, y: 0, z: 0}
     rotationOffset: {x: 0, y: 0, z: 0}
