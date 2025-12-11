@@ -580,7 +580,7 @@ public class DynamicBindingManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 查找 panel 中的 slider_bg0、slider_bg1 以及对应的 slider 组件
+    /// 查找 panel 中的 Slider_Container_0、Slider_Container_1 下的 slider_bg 以及对应的 slider 组件
     /// </summary>
     private void FindSliderBackgrounds(GameObject panel)
     {
@@ -590,32 +590,50 @@ public class DynamicBindingManager : MonoBehaviour
             return;
         }
 
-        // 递归查找 slider_bg0 和 slider_bg1（用于显示/隐藏）
-        sliderBg0 = FindChildByName(panel.transform, "slider_bg0");
-        sliderBg1 = FindChildByName(panel.transform, "slider_bg1");
+        // 查找两个 slider container
+        Transform container0 = FindChildByName(panel.transform, "Slider_Container_0")?.transform;
+        Transform container1 = FindChildByName(panel.transform, "Slider_Container_1")?.transform;
 
-        if (sliderBg0 == null)
+        if (container0 == null)
         {
-            Debug.LogWarning("[DynamicBindingManager] slider_bg0 not found in panel");
-        }
-
-        if (sliderBg1 == null)
-        {
-            Debug.LogWarning("[DynamicBindingManager] slider_bg1 not found in panel");
-        }
-
-        // 查找 panel 中所有的 Slider 组件（slider_bg 和 slider 是平级关系）
-        UnityEngine.UI.Slider[] allSliders = panel.GetComponentsInChildren<UnityEngine.UI.Slider>(true);
-
-        if (allSliders.Length < 2)
-        {
-            Debug.LogWarning($"[DynamicBindingManager] Expected at least 2 sliders in panel, found {allSliders.Length}");
+            Debug.LogWarning("[DynamicBindingManager] Slider_Container_0 not found in panel");
         }
         else
         {
-            // 假设前两个 slider 分别对应 bg0 和 bg1
-            slider0 = allSliders[0];
-            slider1 = allSliders[1];
+            // 在 Slider_Container_0 下查找 slider_bg
+            Transform bg0Transform = container0.Find("slider_bg");
+            if (bg0Transform != null)
+            {
+                sliderBg0 = bg0Transform.gameObject;
+            }
+            else
+            {
+                Debug.LogWarning("[DynamicBindingManager] slider_bg not found under Slider_Container_0");
+            }
+
+            // 在 Slider_Container_0 下查找 Slider 组件
+            slider0 = container0.GetComponentInChildren<UnityEngine.UI.Slider>();
+        }
+
+        if (container1 == null)
+        {
+            Debug.LogWarning("[DynamicBindingManager] Slider_Container_1 not found in panel");
+        }
+        else
+        {
+            // 在 Slider_Container_1 下查找 slider_bg
+            Transform bg1Transform = container1.Find("slider_bg");
+            if (bg1Transform != null)
+            {
+                sliderBg1 = bg1Transform.gameObject;
+            }
+            else
+            {
+                Debug.LogWarning("[DynamicBindingManager] slider_bg not found under Slider_Container_1");
+            }
+
+            // 在 Slider_Container_1 下查找 Slider 组件
+            slider1 = container1.GetComponentInChildren<UnityEngine.UI.Slider>();
         }
 
         // 初始状态：默认启用 slider_bg0，处于 Adjusting 状态

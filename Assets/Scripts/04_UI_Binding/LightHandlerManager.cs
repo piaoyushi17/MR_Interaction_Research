@@ -410,12 +410,12 @@ public class LightHandlerManager : MonoBehaviour
             Debug.LogWarning("[LightHandlerManager] No parameter config assigned in GameManager");
         }
 
-        // 查找同级的label1对象
-        Transform label1 = sliderController.transform.parent?.Find("label1");
-        if (label1 != null)
+        // 查找同级的label对象
+        Transform label = sliderController.transform.parent?.Find("label");
+        if (label != null)
         {
             // 尝试获取Text或TextMeshPro组件
-            var text = label1.GetComponent<UnityEngine.UI.Text>();
+            var text = label.GetComponent<UnityEngine.UI.Text>();
             if (text != null)
             {
                 text.text = GetLabelText(labelKey);
@@ -423,7 +423,7 @@ public class LightHandlerManager : MonoBehaviour
             }
             else
             {
-                var tmpText = label1.GetComponent<TMPro.TextMeshProUGUI>();
+                var tmpText = label.GetComponent<TMPro.TextMeshProUGUI>();
                 if (tmpText != null)
                 {
                     tmpText.text = GetLabelText(labelKey);
@@ -431,13 +431,13 @@ public class LightHandlerManager : MonoBehaviour
                 }
                 else
                 {
-                    Debug.LogWarning($"[LightHandlerManager] No Text or TMP component found on label1");
+                    Debug.LogWarning($"[LightHandlerManager] No Text or TMP component found on label");
                 }
             }
         }
         else
         {
-            Debug.LogWarning($"[LightHandlerManager] label1 not found as sibling of {sliderController.gameObject.name}");
+            Debug.LogWarning($"[LightHandlerManager] label not found as sibling of {sliderController.gameObject.name}");
         }
     }
 
