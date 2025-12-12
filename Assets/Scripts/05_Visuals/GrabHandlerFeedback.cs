@@ -28,6 +28,7 @@ public class GrabHandlerFeedback : MonoBehaviour
     private Vector3 initialHandlerPosition;
     private Quaternion initialHandlerRotation;
     private Vector3 initialCanvasScale;
+    private Vector3 initialCanvasPosition; // 新增：保存 canvas 的初始局部位置
 
     // 用于管理正在运行的协程，防止动画冲突
     private Coroutine scaleCoroutine;
@@ -36,6 +37,9 @@ public class GrabHandlerFeedback : MonoBehaviour
     // 碰撞检测状态
     private bool isTouchingTracker = false;
     private int touchingTrackerIndex = -1;
+
+    // 缩放锚点相关
+    private Vector3 grabAttachPointParentLocal; // 手指抓取点在 canvas 父空间的局部坐标
 
     void Awake()
     {
@@ -51,6 +55,7 @@ public class GrabHandlerFeedback : MonoBehaviour
         initialHandlerPosition = transform.position;
         initialHandlerRotation = transform.rotation;
         initialCanvasScale = canvasTransform.localScale;
+        initialCanvasPosition = canvasTransform.localPosition;
     }
 
     private void OnEnable()
@@ -70,6 +75,7 @@ public class GrabHandlerFeedback : MonoBehaviour
         if (canvasTransform != null)
         {
             canvasTransform.localScale = initialCanvasScale;
+            canvasTransform.localPosition = initialCanvasPosition;
         }
 
         // 同时清空物理速度，防止它出现时带有残余的动量
@@ -102,7 +108,13 @@ public class GrabHandlerFeedback : MonoBehaviour
         // 启动缩放动画的协程
         if (canvasTransform != null)
         {
-            scaleCoroutine = StartCoroutine(AnimateScale(grabScale));
+            // 获取手指的附着点位置（世界坐标）
+            Vector3 attachPointWorld = args.interactorObject.GetAttachTransform(args.interactableObject).position;
+
+            // 转换为 canvas 父对象的局部坐标（用于缩放锚点计算）
+            grabAttachPointParentLocal = canvasTransform.parent.InverseTransformPoint(attachPointWorld);
+
+            scaleCoroutine = StartCoroutine(AnimateScale(grabScale, true));
         }
     }
 
@@ -118,11 +130,11 @@ public class GrabHandlerFeedback : MonoBehaviour
 
             if (sliderPanel != null && bindingRequestChannel != null)
             {
-                // BUG FIX: 在建立绑定时，也要恢复 Canvas 的缩放
-                // 但不恢复位置和旋转（由 DynamicBindingManager 控制）
+                // BUG FIX: 在建立绑定时，也要恢复 Canvas 的缩放和位置
+                // 但不恢复 Handler 的位置和旋转（由 DynamicBindingManager 控制）
                 if (canvasTransform != null)
                 {
-                    scaleCoroutine = StartCoroutine(AnimateScale(initialCanvasScale));
+                    scaleCoroutine = StartCoroutine(AnimateScale(initialCanvasScale, false));
                 }
 
                 // 广播绑定请求事件
@@ -161,7 +173,7 @@ public class GrabHandlerFeedback : MonoBehaviour
     {
         if (canvasTransform != null)
         {
-            scaleCoroutine = StartCoroutine(AnimateScale(initialCanvasScale));
+            scaleCoroutine = StartCoroutine(AnimateScale(initialCanvasScale, false));
         }
         transformCoroutine = StartCoroutine(AnimateTransform(initialHandlerPosition, initialHandlerRotation));
     }
@@ -194,6 +206,7 @@ public class GrabHandlerFeedback : MonoBehaviour
         if (canvasTransform != null)
         {
             initialCanvasScale = canvasTransform.localScale;
+            initialCanvasPosition = canvasTransform.localPosition;
         }
         Debug.Log($"[GrabHandlerFeedback] Updated initial transform for {gameObject.name}");
     }
@@ -249,10 +262,13 @@ public class GrabHandlerFeedback : MonoBehaviour
     /// <summary>
     /// 协程：在指定时间内平滑地将Canvas缩放到目标尺寸。
     /// </summary>
-    private IEnumerator AnimateScale(Vector3 targetScale)
+    /// <param name="targetScale">目标缩放值</param>
+    /// <param name="useGrabAnchor">是否使用手指抓取点作为缩放锚点（true=以手指为锚点，false=以canvas中心为锚点并恢复初始位置）</param>
+    private IEnumerator AnimateScale(Vector3 targetScale, bool useGrabAnchor)
     {
         float elapsedTime = 0f;
         Vector3 startingScale = canvasTransform.localScale;
+        Vector3 startingPosition = canvasTransform.localPosition;
 
         while (elapsedTime < transitionDuration)
         {
@@ -262,7 +278,34 @@ public class GrabHandlerFeedback : MonoBehaviour
             progress = Mathf.SmoothStep(0, 1, progress);
 
             // 使用线性插值计算当前帧的缩放值
-            canvasTransform.localScale = Vector3.Lerp(startingScale, targetScale, progress);
+            Vector3 currentScale = Vector3.Lerp(startingScale, targetScale, progress);
+            canvasTransform.localScale = currentScale;
+
+            // 如果使用手指抓取点作为锚点，需要调整位置以保持锚点位置不变
+            if (useGrabAnchor)
+            {
+                // 计算缩放比例（当前缩放 / 起始缩放）
+                Vector3 scaleRatio = new Vector3(
+                    currentScale.x / startingScale.x,
+                    currentScale.y / startingScale.y,
+                    currentScale.z / startingScale.z
+                );
+
+                // 计算锚点相对于起始 pivot 的向量
+                Vector3 anchorToPivot = grabAttachPointParentLocal - startingPosition;
+
+                // 缩放后的向量（锚点到新 pivot 的距离）
+                Vector3 scaledVector = Vector3.Scale(anchorToPivot, scaleRatio);
+
+                // 新的 pivot 位置 = 锚点位置 - 缩放后的向量
+                // 这样可以保证锚点在世界空间的位置保持不变
+                canvasTransform.localPosition = grabAttachPointParentLocal - scaledVector;
+            }
+            else
+            {
+                // 不使用锚点时，同时恢复到初始位置
+                canvasTransform.localPosition = Vector3.Lerp(startingPosition, initialCanvasPosition, progress);
+            }
 
             elapsedTime += Time.deltaTime; // 更新经过的时间
             yield return null; // 等待下一帧
@@ -270,6 +313,23 @@ public class GrabHandlerFeedback : MonoBehaviour
 
         // 循环结束后，确保最终值被精确设置，防止浮点数误差
         canvasTransform.localScale = targetScale;
+
+        // 设置最终位置
+        if (useGrabAnchor)
+        {
+            Vector3 finalScaleRatio = new Vector3(
+                targetScale.x / startingScale.x,
+                targetScale.y / startingScale.y,
+                targetScale.z / startingScale.z
+            );
+            Vector3 finalAnchorToPivot = grabAttachPointParentLocal - startingPosition;
+            Vector3 finalScaledVector = Vector3.Scale(finalAnchorToPivot, finalScaleRatio);
+            canvasTransform.localPosition = grabAttachPointParentLocal - finalScaledVector;
+        }
+        else
+        {
+            canvasTransform.localPosition = initialCanvasPosition;
+        }
     }
 
     /// <summary>
