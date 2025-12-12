@@ -36,7 +36,7 @@ MonoBehaviour:
   spatialMesh: 0
   secureMR: 0
   meshLod: 0
-  superResolution: 0
+  superResolution: 1
   normalSharpening: 0
   qualitySharpening: 0
   fixedFoveatedSharpening: 0
