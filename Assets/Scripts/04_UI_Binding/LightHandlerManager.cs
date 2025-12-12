@@ -730,14 +730,14 @@ public class LightHandlerManager : MonoBehaviour
             return;
         }
 
-        // 获取 MeshRenderer 组件
+        // 获取 MeshRenderer 组件 - 在所有模式下都禁用（不显示 mesh）
         MeshRenderer meshRenderer = canvasGrabHandler.GetComponent<MeshRenderer>();
         if (meshRenderer != null)
         {
-            meshRenderer.enabled = shouldEnable;
+            meshRenderer.enabled = false;
         }
 
-        // 获取 XRGrabInteractable 组件
+        // 获取 XRGrabInteractable 组件 - 根据模式控制
         UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable grabInteractable =
             canvasGrabHandler.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
         if (grabInteractable != null)
@@ -745,7 +745,7 @@ public class LightHandlerManager : MonoBehaviour
             grabInteractable.enabled = shouldEnable;
         }
 
-        Debug.Log($"[LightHandlerManager] Canvas_grab_handler components: {(shouldEnable ? "enabled" : "disabled")}");
+        Debug.Log($"[LightHandlerManager] Canvas_grab_handler: MeshRenderer=disabled (always), XRGrabInteractable={(shouldEnable ? "enabled" : "disabled")}");
     }
 
     /// <summary>
