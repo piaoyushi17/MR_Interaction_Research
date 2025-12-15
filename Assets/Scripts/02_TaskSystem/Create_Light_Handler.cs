@@ -44,12 +44,16 @@ public class Create_Light_Handler : MonoBehaviour
         {
             GameObject lightHandlerInstance = Instantiate(lightHandlerPrefab, spawnTransform.position, spawnTransform.rotation);
 
-            // 找到对应的 LightAnchor
-            GameObject lightAnchor = GameObject.FindGameObjectWithTag(anchorTag);
+            // 从 manager 获取对应的 LightAnchor（即使它被隐藏了也能获取到）
+            GameObject lightAnchor = manager.GetAnchorByIndex(index);
 
             if (lightAnchor != null)
             {
                 Debug.Log($"[Create_Light_Handler] Found anchor: {lightAnchor.name}");
+
+                // 显示对应的 anchor
+                lightAnchor.SetActive(true);
+                Debug.Log($"[Create_Light_Handler] Anchor {lightAnchor.name} is now visible");
 
                 // 获取 LightHandlerSnapToAnchor 组件并设置
                 if (lightHandlerInstance.TryGetComponent<LightHandlerSnapToAnchor>(out var snapComponent))
@@ -67,7 +71,7 @@ public class Create_Light_Handler : MonoBehaviour
             }
             else
             {
-                Debug.LogWarning($"[Create_Light_Handler] Anchor with tag {anchorTag} not found!");
+                Debug.LogWarning($"[Create_Light_Handler] Anchor with index {index} not found in manager cache!");
             }
         }
         else

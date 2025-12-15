@@ -50,10 +50,50 @@ public class LightHandlerManager : MonoBehaviour
     // 当前应该创建的 handler 索引（0, 1, 2）
     private int currentHandlerIndex = 0;
 
+    // 缓存 anchor 引用（避免 SetActive(false) 后无法通过 tag 查找）
+    private GameObject[] cachedAnchors = new GameObject[3];
+
     private void Start()
     {
         // 初始化按钮可见性：创建按钮显示，保存按钮隐藏
         UpdateButtonVisibility();
+
+        // 缓存并隐藏所有 light anchors
+        CacheAndHideAllAnchors();
+    }
+
+    /// <summary>
+    /// 初始化时缓存并隐藏所有 light anchors
+    /// </summary>
+    private void CacheAndHideAllAnchors()
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            string anchorTag = $"LightAnchor_{i}";
+            GameObject anchor = GameObject.FindGameObjectWithTag(anchorTag);
+            if (anchor != null)
+            {
+                cachedAnchors[i] = anchor;
+                anchor.SetActive(false);
+                Debug.Log($"[LightHandlerManager] Cached and hidden anchor: {anchor.name}");
+            }
+            else
+            {
+                Debug.LogWarning($"[LightHandlerManager] Anchor with tag {anchorTag} not found!");
+            }
+        }
+    }
+
+    /// <summary>
+    /// 获取指定索引的 anchor（即使它被隐藏了）
+    /// </summary>
+    public GameObject GetAnchorByIndex(int index)
+    {
+        if (index >= 0 && index < cachedAnchors.Length)
+        {
+            return cachedAnchors[index];
+        }
+        return null;
     }
 
     private void OnEnable()
@@ -556,6 +596,15 @@ public class LightHandlerManager : MonoBehaviour
 
         // 恢复按钮初始状态
         UpdateButtonVisibility();
+
+        // 重新隐藏所有 anchors
+        for (int i = 0; i < cachedAnchors.Length; i++)
+        {
+            if (cachedAnchors[i] != null)
+            {
+                cachedAnchors[i].SetActive(false);
+            }
+        }
 
         Debug.Log("[LightHandlerManager] All handlers reset. Index back to 0.");
     }

@@ -147,6 +147,13 @@ public class LightHandlerSnapToAnchor : MonoBehaviour
             Debug.Log($"[LightHandlerSnapToAnchor] Grab disabled for {gameObject.name}");
         }
 
+        // 隐藏 anchor
+        if (anchorTransform != null)
+        {
+            anchorTransform.gameObject.SetActive(false);
+            Debug.Log($"[LightHandlerSnapToAnchor] Anchor {anchorTransform.name} is now hidden");
+        }
+
         // 触发吸附完成事件
         OnSnapCompleted?.Invoke(this);
     }
