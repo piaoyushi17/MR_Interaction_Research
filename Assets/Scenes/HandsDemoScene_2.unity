@@ -1868,7 +1868,7 @@ Transform:
   m_GameObject: {fileID: 371897712}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.453, y: 1.505, z: -0.685}
+  m_LocalPosition: {x: -0.453, y: 1.505, z: -0.453}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3236,7 +3236,7 @@ MonoBehaviour:
   tiltThreshold: 5
   returnThreshold: 5
   directionDeadzone: 0.2
-  showDebugAxes: 1
+  showDebugAxes: 0
   debugAxisLength: 0.2
   debugAxisWidth: 0.005
 --- !u!4 &702272228
@@ -6593,7 +6593,7 @@ Transform:
   m_GameObject: {fileID: 1310194645}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.4, y: 1.543, z: -0.219}
+  m_LocalPosition: {x: -0.4, y: 1.543, z: -0.155}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
