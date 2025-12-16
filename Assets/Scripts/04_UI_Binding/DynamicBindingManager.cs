@@ -70,6 +70,7 @@ public class DynamicBindingManager : MonoBehaviour
     private UnityEngine.UI.Slider slider1;      // Panel 中的第 1 个 slider
     private Transform boundTrackerTransform;
     private Camera mainCamera;
+    private UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable boundGrabInteractable;  // 用于在建立绑定后禁用抓取
 
     // === 旋转计算变量 ===
     private bool isFirstFrame = true;
@@ -233,12 +234,26 @@ public class DynamicBindingManager : MonoBehaviour
             return;
         }
 
+        // 查找并禁用 XRGrabInteractable 组件
+        UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable grabInteractable =
+            grabHandlerTransform.GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+        if (grabInteractable != null)
+        {
+            grabInteractable.enabled = false;
+            Debug.Log("[DynamicBindingManager] Disabled XRGrabInteractable on Canvas_grab_handler");
+        }
+        else
+        {
+            Debug.LogWarning("[DynamicBindingManager] XRGrabInteractable not found on Canvas_grab_handler");
+        }
+
         // 保存绑定状态
         boundTrackerIndex = trackerIndex;
         boundSliderPanel = sliderPanel;
         boundGrabHandler = grabHandlerTransform;
         boundSlider = targetSlider;
         boundTrackerTransform = trackerTransform;
+        boundGrabInteractable = grabInteractable;  // 保存引用以便后续重新启用
         isBindingActive = true;
 
         // 重置旋转计算，从当前 slider 值开始
@@ -309,12 +324,20 @@ public class DynamicBindingManager : MonoBehaviour
 
         Debug.Log($"[DynamicBindingManager] Unbinding: Tracker {boundTrackerIndex} from {targetSliderType} slider");
 
+        // 重新启用 XRGrabInteractable 组件
+        if (boundGrabInteractable != null)
+        {
+            boundGrabInteractable.enabled = true;
+            Debug.Log("[DynamicBindingManager] Re-enabled XRGrabInteractable on Canvas_grab_handler");
+        }
+
         // 清除绑定状态
         isBindingActive = false;
         boundTrackerIndex = -1;
         boundSliderPanel = null;
         boundGrabHandler = null;
         boundSlider = null;
+        boundGrabInteractable = null;  // 清除引用
         // 注意：不清除 boundTrackerTransform，因为调试轴线还需要它
         isFirstFrame = true;
         totalYRotation = 0f;
