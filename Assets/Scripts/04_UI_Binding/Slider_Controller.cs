@@ -45,6 +45,10 @@ public class Slider_Controller : MonoBehaviour
     [SerializeField] private StageFlashEventChannel stageFlashEventChannel;
     [SerializeField] private SliderDataEventChannel sliderDataEventChannel;
 
+    [Header("Audio")]
+    [SerializeField] [Range(0f, 0.1f)] private float soundThreshold = 0.01f; // slider变化多少才播放音效
+    private float lastSoundValue = -1f; // 上次播放音效时的slider值
+
     // 标记是否已经第一次进入有效范围
     private bool hasEnteredRangeOnce = false;
 
@@ -62,6 +66,19 @@ public class Slider_Controller : MonoBehaviour
 
         // 记录数据到 CSV
         LogSliderData(value);
+
+        // 播放音效
+        PlayTikSound(value);
+    }
+
+    private void PlayTikSound(float currentValue)
+    {
+        // 第一次播放或者变化超过阈值时播放音效
+        if (lastSoundValue < 0f || Mathf.Abs(currentValue - lastSoundValue) >= soundThreshold)
+        {
+            AudioManager.Instance.PlaySliderTik();
+            lastSoundValue = currentValue;
+        }
     }
 
     private void LogSliderData(float value)

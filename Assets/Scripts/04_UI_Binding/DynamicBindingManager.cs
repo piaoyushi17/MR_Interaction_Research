@@ -264,8 +264,19 @@ public class DynamicBindingManager : MonoBehaviour
 
         Debug.Log($"[DynamicBindingManager] Binding established: Tracker {trackerIndex} → {targetSliderType} slider (current value: {boundSlider.value:F2})");
 
+        // 播放绑定音效
+        PlayBindingSound();
+
         // 广播绑定状态变化事件
         OnBindingStateChanged?.Invoke(true);
+    }
+
+    /// <summary>
+    /// 播放动态绑定音效
+    /// </summary>
+    private void PlayBindingSound()
+    {
+        AudioManager.Instance.PlayDynamicBinding();
     }
 
     /// <summary>

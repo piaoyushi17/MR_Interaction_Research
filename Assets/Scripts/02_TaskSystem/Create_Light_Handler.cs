@@ -44,6 +44,9 @@ public class Create_Light_Handler : MonoBehaviour
         {
             GameObject lightHandlerInstance = Instantiate(lightHandlerPrefab, spawnTransform.position, spawnTransform.rotation);
 
+            // 播放创建音效
+            AudioManager.Instance.PlayCreateHandler();
+
             // 从 manager 获取对应的 LightAnchor（即使它被隐藏了也能获取到）
             GameObject lightAnchor = manager.GetAnchorByIndex(index);
 

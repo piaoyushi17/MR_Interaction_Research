@@ -210,6 +210,9 @@ public class LightHandlerManager : MonoBehaviour
 
         Debug.Log($"[LightHandlerManager] Handler {handler.name} snapped. Total: {snappedHandlers.Count}");
 
+        // 播放吸附音效
+        PlaySnapSound();
+
         // 创建新的 Slider_Panel
         if (sliderPanelPrefab != null)
         {
@@ -225,6 +228,14 @@ public class LightHandlerManager : MonoBehaviour
         {
             UpdateButtonVisibility();
         }
+    }
+
+    /// <summary>
+    /// 播放吸附音效
+    /// </summary>
+    private void PlaySnapSound()
+    {
+        AudioManager.Instance.PlayHandlerSnap();
     }
 
     /// <summary>

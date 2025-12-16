@@ -297,6 +297,8 @@ MonoBehaviour:
   outOfRangeColor: {r: 1, g: 0, b: 0, a: 1}
   stageFlashEventChannel: {fileID: 0}
   sliderDataEventChannel: {fileID: 0}
+  tikSound: {fileID: 8300000, guid: 28734bfb9251723479d610542ad6283c, type: 3}
+  soundThreshold: 0.01
 --- !u!1 &7216737880403596779
 GameObject:
   m_ObjectHideFlags: 0

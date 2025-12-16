@@ -6,6 +6,9 @@ public class Write_Data : MonoBehaviour
     {
         Debug.Log("Write_Data Button Clicked!");
 
+        // 播放写入数据音效
+        AudioManager.Instance.PlayWriteData();
+
         // 查找 LightHandlerManager
         LightHandlerManager manager = FindFirstObjectByType<LightHandlerManager>();
         if (manager == null)
