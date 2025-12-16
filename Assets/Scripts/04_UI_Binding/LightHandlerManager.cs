@@ -103,6 +103,9 @@ public class LightHandlerManager : MonoBehaviour
         {
             if (handler != null)
             {
+                // 先取消订阅（如果之前订阅过），防止重复订阅
+                handler.OnSnapCompleted -= OnHandlerSnapped;
+                // 然后订阅
                 handler.OnSnapCompleted += OnHandlerSnapped;
             }
         }
@@ -196,7 +199,13 @@ public class LightHandlerManager : MonoBehaviour
         if (handler != null && !lightHandlers.Contains(handler))
         {
             lightHandlers.Add(handler);
+
+            // 先取消订阅（如果之前订阅过），防止重复订阅
+            handler.OnSnapCompleted -= OnHandlerSnapped;
+            // 然后订阅
             handler.OnSnapCompleted += OnHandlerSnapped;
+
+            Debug.Log($"[LightHandlerManager] Registered handler: {handler.name}");
         }
     }
 
@@ -235,6 +244,7 @@ public class LightHandlerManager : MonoBehaviour
     /// </summary>
     private void PlaySnapSound()
     {
+        Debug.Log($"[LightHandlerManager] PlaySnapSound called at frame {Time.frameCount}");
         AudioManager.Instance.PlayHandlerSnap();
     }
 
