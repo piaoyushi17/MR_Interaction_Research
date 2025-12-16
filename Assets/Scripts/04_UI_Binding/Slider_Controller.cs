@@ -37,6 +37,8 @@ public class Slider_Controller : MonoBehaviour
     [SerializeField] private TextMeshProUGUI targetLabel;
 
     [Header("Validation Colors")]
+    [Tooltip("是否启用 label 颜色变化（关闭则保持初始颜色）")]
+    [SerializeField] private bool enableLabelColorChange = true;
     [SerializeField] private Color initialColor = Color.white;
     [SerializeField] private Color inRangeColor = Color.green;
     [SerializeField] private Color outOfRangeColor = Color.red;
@@ -138,23 +140,43 @@ public class Slider_Controller : MonoBehaviour
         if (!hasEnteredRangeOnce)
         {
             newColorState = LabelColorState.Initial;
-            targetLabel.color = initialColor;
         }
         else
         {
             if (isInRange)
             {
                 newColorState = LabelColorState.InRange;
-                targetLabel.color = inRangeColor;
             }
             else
             {
                 newColorState = LabelColorState.OutOfRange;
-                targetLabel.color = outOfRangeColor;
             }
         }
 
-        // 检测颜色状态变化，广播闪光事件
+        // 只有启用了颜色变化时才修改 label 颜色
+        if (enableLabelColorChange)
+        {
+            // 根据状态设置颜色
+            if (newColorState == LabelColorState.Initial)
+            {
+                targetLabel.color = initialColor;
+            }
+            else if (newColorState == LabelColorState.InRange)
+            {
+                targetLabel.color = inRangeColor;
+            }
+            else if (newColorState == LabelColorState.OutOfRange)
+            {
+                targetLabel.color = outOfRangeColor;
+            }
+        }
+        else
+        {
+            // 如果禁用了颜色变化，始终保持初始颜色
+            targetLabel.color = initialColor;
+        }
+
+        // 检测颜色状态变化，广播闪光事件（不管是否启用颜色变化，闪光事件都应该触发）
         if (newColorState != _lastColorState && stageFlashEventChannel != null)
         {
             if (newColorState == LabelColorState.InRange)

@@ -292,6 +292,7 @@ MonoBehaviour:
   parameterType: 0
   handlerIndex: -1
   targetLabel: {fileID: 0}
+  enableLabelColorChange: 0
   initialColor: {r: 1, g: 1, b: 1, a: 1}
   inRangeColor: {r: 0, g: 1, b: 0, a: 1}
   outOfRangeColor: {r: 1, g: 0, b: 0, a: 1}
