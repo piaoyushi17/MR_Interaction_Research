@@ -6381,8 +6381,39 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 491a600ba3aeeeb4e90a2825fb49284b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EmissionPulse
-  maxIntensity: 1
-  cycleDuration: 2
+  emissionCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5135159
+      value: 0.98571503
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 2
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   emissionColor: {r: 0, g: 0.9088485, b: 1, a: 1}
 --- !u!1 &1301969606
 GameObject:
@@ -6758,8 +6789,39 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 491a600ba3aeeeb4e90a2825fb49284b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EmissionPulse
-  maxIntensity: 1
-  cycleDuration: 2
+  emissionCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5135159
+      value: 0.98571503
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 2
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   emissionColor: {r: 0, g: 0.9088485, b: 1, a: 1}
 --- !u!4 &1337110718 stripped
 Transform:
@@ -9249,8 +9311,39 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 491a600ba3aeeeb4e90a2825fb49284b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EmissionPulse
-  maxIntensity: 1
-  cycleDuration: 2
+  emissionCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5135159
+      value: 0.98571503
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 2
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   emissionColor: {r: 0, g: 0.9088485, b: 1, a: 1}
 --- !u!4 &1828031418 stripped
 Transform:
@@ -10342,7 +10435,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!1 &3052168093433584468
 GameObject:
   m_ObjectHideFlags: 0
