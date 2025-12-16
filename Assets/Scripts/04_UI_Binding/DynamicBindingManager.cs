@@ -968,6 +968,9 @@ public class DynamicBindingManager : MonoBehaviour
             {
                 currentTiltState = TiltState.Selecting;
 
+                // 播放状态变化音效
+                AudioManager.Instance.PlayTiltStateChange();
+
                 // 判断选择哪个 slider
                 string directionDebug = tiltDirection < 0 ? "Left" : "Right";
                 if (tiltDirection < 0)
@@ -988,6 +991,9 @@ public class DynamicBindingManager : MonoBehaviour
             if (tiltAngle < returnThreshold)
             {
                 currentTiltState = TiltState.Adjusting;
+
+                // 播放状态变化音效
+                AudioManager.Instance.PlayTiltStateChange();
 
                 // 重要：重置 previousYAngle，防止倾斜时的旋转导致数值跳变
                 // 根据安装模式使用不同的角度计算方法
@@ -1034,6 +1040,9 @@ public class DynamicBindingManager : MonoBehaviour
         // 切换激活状态
         sliderBg0.SetActive(index == 0);
         sliderBg1.SetActive(index == 1);
+
+        // 播放选择 slider 音效
+        AudioManager.Instance.PlaySliderSelect();
 
         // 重置旋转累积值，从新选中的 slider 当前值开始
         // 防止切换 slider 时数值跳变

@@ -1002,8 +1002,10 @@ MonoBehaviour:
   sliderTikSound: {fileID: 8300000, guid: 28734bfb9251723479d610542ad6283c, type: 3}
   handlerSnapSound: {fileID: 8300000, guid: 9eb6135824ddee8449c2d762ddd92b08, type: 3}
   dynamicBindingSound: {fileID: 8300000, guid: 9eb6135824ddee8449c2d762ddd92b08, type: 3}
-  createHandlerSound: {fileID: 0}
-  writeDataSound: {fileID: 0}
+  createHandlerSound: {fileID: 8300000, guid: 4212b1e5562318a4093f02d6989ac576, type: 3}
+  writeDataSound: {fileID: 8300000, guid: 4212b1e5562318a4093f02d6989ac576, type: 3}
+  tiltStateChangeSound: {fileID: 0}
+  sliderSelectSound: {fileID: 8300000, guid: d956574278b9f2f468ae0041c89da3bf, type: 3}
   confirmSound: {fileID: 0}
   errorSound: {fileID: 0}
   successSound: {fileID: 0}

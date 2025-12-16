@@ -47,7 +47,9 @@ public class Slider_Controller : MonoBehaviour
 
     [Header("Audio")]
     [SerializeField] [Range(0f, 0.1f)] private float soundThreshold = 0.01f; // slider变化多少才播放音效
+    [SerializeField] [Range(0f, 0.5f)] private float minTimeBetweenSounds = 0.1f; // 两次音效之间的最小时间间隔（秒）
     private float lastSoundValue = -1f; // 上次播放音效时的slider值
+    private float lastSoundTime = -1f; // 上次播放音效的时间
 
     // 标记是否已经第一次进入有效范围
     private bool hasEnteredRangeOnce = false;
@@ -73,11 +75,19 @@ public class Slider_Controller : MonoBehaviour
 
     private void PlayTikSound(float currentValue)
     {
-        // 第一次播放或者变化超过阈值时播放音效
-        if (lastSoundValue < 0f || Mathf.Abs(currentValue - lastSoundValue) >= soundThreshold)
+        float currentTime = Time.time;
+
+        // 检查两个条件：
+        // 1. 数值变化是否超过阈值
+        // 2. 时间间隔是否足够（防止快速拖动时音效太刺耳）
+        bool valueChanged = (lastSoundValue < 0f || Mathf.Abs(currentValue - lastSoundValue) >= soundThreshold);
+        bool enoughTimePassed = (lastSoundTime < 0f || (currentTime - lastSoundTime) >= minTimeBetweenSounds);
+
+        if (valueChanged && enoughTimePassed)
         {
             AudioManager.Instance.PlaySliderTik();
             lastSoundValue = currentValue;
+            lastSoundTime = currentTime;
         }
     }
 

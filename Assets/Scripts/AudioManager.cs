@@ -47,6 +47,13 @@ public class AudioManager : MonoBehaviour
     [Tooltip("点击 Write Data 按钮时的音效")]
     [SerializeField] private AudioClip writeDataSound;
 
+    [Header("Tilt & Selection Sounds")]
+    [Tooltip("倾斜状态变化音效（进入/退出选择模式）")]
+    [SerializeField] private AudioClip tiltStateChangeSound;
+
+    [Tooltip("选择 Slider 音效（左右倾斜选择时）")]
+    [SerializeField] private AudioClip sliderSelectSound;
+
     [Header("Additional Sounds")]
     [Tooltip("通用确认音效")]
     [SerializeField] private AudioClip confirmSound;
@@ -146,6 +153,22 @@ public class AudioManager : MonoBehaviour
     public void PlaySuccess()
     {
         PlaySound(successSound);
+    }
+
+    /// <summary>
+    /// 播放倾斜状态变化音效
+    /// </summary>
+    public void PlayTiltStateChange()
+    {
+        PlaySound(tiltStateChangeSound);
+    }
+
+    /// <summary>
+    /// 播放选择 Slider 音效
+    /// </summary>
+    public void PlaySliderSelect()
+    {
+        PlaySound(sliderSelectSound);
     }
 
     /// <summary>
