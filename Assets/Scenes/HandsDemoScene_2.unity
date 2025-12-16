@@ -1000,8 +1000,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   sliderTikSound: {fileID: 8300000, guid: 28734bfb9251723479d610542ad6283c, type: 3}
-  handlerSnapSound: {fileID: 8300000, guid: 9eb6135824ddee8449c2d762ddd92b08, type: 3}
-  dynamicBindingSound: {fileID: 8300000, guid: 9eb6135824ddee8449c2d762ddd92b08, type: 3}
+  handlerSnapSound: {fileID: 8300000, guid: 3697575cb784c2142be165955704520c, type: 3}
+  dynamicBindingSound: {fileID: 8300000, guid: 3697575cb784c2142be165955704520c, type: 3}
   createHandlerSound: {fileID: 8300000, guid: 4212b1e5562318a4093f02d6989ac576, type: 3}
   writeDataSound: {fileID: 8300000, guid: 4212b1e5562318a4093f02d6989ac576, type: 3}
   tiltStateChangeSound: {fileID: 0}
@@ -3226,9 +3226,9 @@ MonoBehaviour:
   targetSliderType: 0
   mountedOnTop: 1
   fullRotationDegrees: 120
-  grabHandlerHeightOffset: 0.3
+  grabHandlerHeightOffset: 0.12
   positionChangeThreshold: 0.1
-  containerSpacing: 0.1
+  containerSpacing: 0.01
   positionSmoothSpeed: 5
   rotationChangeThreshold: 10
   rotationSmoothSpeed: 5
