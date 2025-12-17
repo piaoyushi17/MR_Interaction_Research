@@ -91,6 +91,12 @@ MonoBehaviour:
       - parameterType: 1
         optimalValue: 0.55
         rangeValue: 0.25
+      - parameterType: 2
+        optimalValue: 0.973
+        rangeValue: 0
+      - parameterType: 3
+        optimalValue: 1
+        rangeValue: 0
     - parameters:
       - parameterType: 0
         optimalValue: 0.35
@@ -98,6 +104,12 @@ MonoBehaviour:
       - parameterType: 2
         optimalValue: 0.6
         rangeValue: 0.18
+      - parameterType: 1
+        optimalValue: 1
+        rangeValue: 0
+      - parameterType: 3
+        optimalValue: 0.159
+        rangeValue: 0
     - parameters:
       - parameterType: 0
         optimalValue: 0.5
@@ -105,3 +117,9 @@ MonoBehaviour:
       - parameterType: 3
         optimalValue: 0.3
         rangeValue: 0.18
+      - parameterType: 1
+        optimalValue: 0.155
+        rangeValue: 0
+      - parameterType: 2
+        optimalValue: 0.06
+        rangeValue: 0

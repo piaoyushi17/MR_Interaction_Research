@@ -555,10 +555,101 @@ public class LightHandlerManager : MonoBehaviour
             // 设置light的通道
             lightController.sliderLightChannel = newChannel;
             Debug.Log($"[LightHandlerManager] Bound sliders to light: {lightController.gameObject.name}");
+
+            // 设置灯光的初始参数（使用配置文件中的后2个参数）
+            SetLightInitialParameters(lightController, currentHandlerIndex);
         }
         else
         {
             Debug.LogWarning("[LightHandlerManager] Light_Controller not found for this handler!");
+        }
+    }
+
+    /// <summary>
+    /// 根据配置文件设置灯光的初始参数（使用参数组中的后2个参数）
+    /// </summary>
+    private void SetLightInitialParameters(Light_Controller lightController, int handlerIndex)
+    {
+        if (lightController == null)
+        {
+            Debug.LogWarning("[LightHandlerManager] Light_Controller is null, cannot set initial parameters");
+            return;
+        }
+
+        // 从GameManager获取当前模式和配置文件
+        SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
+        SliderParameterConfig config = GameManager.Instance.GetParameterConfig();
+
+        if (config == null)
+        {
+            Debug.LogWarning("[LightHandlerManager] No parameter config found, skipping initial parameter setup");
+            return;
+        }
+
+        // 获取当前模式的配置
+        SliderParameterConfig.ModeConfig modeConfig = config.GetModeConfig(currentMode);
+        if (modeConfig == null)
+        {
+            Debug.LogWarning($"[LightHandlerManager] No config found for mode {currentMode}");
+            return;
+        }
+
+        // 确保handler索引在范围内
+        if (handlerIndex < 0 || handlerIndex >= modeConfig.parameterGroups.Count)
+        {
+            Debug.LogWarning($"[LightHandlerManager] Handler index {handlerIndex} out of range for parameter groups");
+            return;
+        }
+
+        // 获取对应的参数组
+        SliderParameterConfig.ParameterGroup paramGroup = modeConfig.parameterGroups[handlerIndex];
+
+        if (paramGroup.parameters.Count < 4)
+        {
+            Debug.LogWarning($"[LightHandlerManager] Parameter group {handlerIndex} has less than 4 parameters, skipping initial parameter setup");
+            return;
+        }
+
+        // 获取灯光组件
+        Light light = lightController.GetComponentInChildren<Light>();
+        if (light == null)
+        {
+            Debug.LogWarning("[LightHandlerManager] Light component not found, cannot set initial parameters");
+            return;
+        }
+
+        // 读取后2个参数（索引2和3）并设置灯光初始值
+        SliderParameterConfig.ParameterSettings param3 = paramGroup.parameters[2];
+        SliderParameterConfig.ParameterSettings param4 = paramGroup.parameters[3];
+
+        // 应用第3个参数
+        ApplyLightParameter(light, param3.parameterType, param3.optimalValue);
+
+        // 应用第4个参数
+        ApplyLightParameter(light, param4.parameterType, param4.optimalValue);
+
+        Debug.Log($"[LightHandlerManager] Handler {handlerIndex}: Set initial light parameters - {param3.parameterType}={param3.optimalValue}, {param4.parameterType}={param4.optimalValue}");
+    }
+
+    /// <summary>
+    /// 应用单个灯光参数（与 Light_Controller 中的逻辑保持一致）
+    /// </summary>
+    private void ApplyLightParameter(Light light, Slider_Light_Channel.LightParameterType parameterType, float value)
+    {
+        switch (parameterType)
+        {
+            case Slider_Light_Channel.LightParameterType.Intensity:
+                light.intensity = value * 20f;
+                break;
+            case Slider_Light_Channel.LightParameterType.OutterAngle:
+                light.spotAngle = value * 100f;
+                break;
+            case Slider_Light_Channel.LightParameterType.InnerAngle:
+                light.innerSpotAngle = value * 100f;
+                break;
+            case Slider_Light_Channel.LightParameterType.ShadowStrength:
+                light.shadowStrength = value;
+                break;
         }
     }
 

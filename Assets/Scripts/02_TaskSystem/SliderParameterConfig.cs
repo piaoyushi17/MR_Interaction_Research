@@ -57,12 +57,12 @@ public class SliderParameterConfig : ScriptableObject
     }
 
     /// <summary>
-    /// 参数组：包含2个参数的数组
+    /// 参数组：包含4个参数的数组（前2个用于slider，后2个用于灯光初始值）
     /// </summary>
     [Serializable]
     public class ParameterGroup
     {
-        [Tooltip("参数组中的2个参数")]
+        [Tooltip("参数组中的4个参数：前2个用于配置slider（用户可见），后2个用于配置灯光初始值（用户不可见）")]
         public List<ParameterSettings> parameters = new List<ParameterSettings>();
 
         public ParameterGroup()
@@ -144,87 +144,135 @@ public class SliderParameterConfig : ScriptableObject
     {
         modeConfigs.Clear();
 
-        // Training模式默认配置 - 3个参数组，每组2个参数
+        // Training模式默认配置 - 3个参数组，每组4个参数
         ModeConfig training = new ModeConfig(InteractionMode.Training);
 
         ParameterGroup trainingGroup1 = new ParameterGroup();
+        // 前2个参数：用于slider
         trainingGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.7f, 0.15f));
         trainingGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.6f, 0.2f));
+        // 后2个参数：用于灯光初始值
+        trainingGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.4f, 0f));
+        trainingGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         training.parameterGroups.Add(trainingGroup1);
 
         ParameterGroup trainingGroup2 = new ParameterGroup();
+        // 前2个参数：用于slider
         trainingGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.4f, 0.15f));
         trainingGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.65f, 0.1f));
+        // 后2个参数：用于灯光初始值
+        trainingGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.6f, 0f));
+        trainingGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         training.parameterGroups.Add(trainingGroup2);
 
         ParameterGroup trainingGroup3 = new ParameterGroup();
+        // 前2个参数：用于slider
         trainingGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.55f, 0.18f));
         trainingGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.35f, 0.12f));
+        // 后2个参数：用于灯光初始值
+        trainingGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.7f, 0f));
+        trainingGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         training.parameterGroups.Add(trainingGroup3);
 
         modeConfigs.Add(training);
 
-        // GestureInput模式默认配置 - 3个参数组，每组2个参数
+        // GestureInput模式默认配置 - 3个参数组，每组4个参数
         ModeConfig gesture = new ModeConfig(InteractionMode.GestureInput);
 
         ParameterGroup gestureGroup1 = new ParameterGroup();
+        // 前2个参数：用于slider
         gestureGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.8f, 0.1f));
         gestureGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.7f, 0.15f));
+        // 后2个参数：用于灯光初始值
+        gestureGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.5f, 0f));
+        gestureGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         gesture.parameterGroups.Add(gestureGroup1);
 
         ParameterGroup gestureGroup2 = new ParameterGroup();
+        // 前2个参数：用于slider
         gestureGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.5f, 0.15f));
         gestureGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.75f, 0.12f));
+        // 后2个参数：用于灯光初始值
+        gestureGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.7f, 0f));
+        gestureGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         gesture.parameterGroups.Add(gestureGroup2);
 
         ParameterGroup gestureGroup3 = new ParameterGroup();
+        // 前2个参数：用于slider
         gestureGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.65f, 0.18f));
         gestureGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.45f, 0.13f));
+        // 后2个参数：用于灯光初始值
+        gestureGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.8f, 0f));
+        gestureGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         gesture.parameterGroups.Add(gestureGroup3);
 
         modeConfigs.Add(gesture);
 
-        // ControllerInput模式默认配置 - 3个参数组，每组2个参数
+        // ControllerInput模式默认配置 - 3个参数组，每组4个参数
         ModeConfig controller = new ModeConfig(InteractionMode.ControllerInput);
 
         ParameterGroup controllerGroup1 = new ParameterGroup();
+        // 前2个参数：用于slider
         controllerGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.75f, 0.12f));
         controllerGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.65f, 0.18f));
+        // 后2个参数：用于灯光初始值
+        controllerGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.45f, 0f));
+        controllerGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         controller.parameterGroups.Add(controllerGroup1);
 
         ParameterGroup controllerGroup2 = new ParameterGroup();
+        // 前2个参数：用于slider
         controllerGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.45f, 0.12f));
         controllerGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.7f, 0.15f));
+        // 后2个参数：用于灯光初始值
+        controllerGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.65f, 0f));
+        controllerGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         controller.parameterGroups.Add(controllerGroup2);
 
         ParameterGroup controllerGroup3 = new ParameterGroup();
+        // 前2个参数：用于slider
         controllerGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.6f, 0.2f));
         controllerGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.4f, 0.15f));
+        // 后2个参数：用于灯光初始值
+        controllerGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.75f, 0f));
+        controllerGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         controller.parameterGroups.Add(controllerGroup3);
 
         modeConfigs.Add(controller);
 
-        // DynamicBindingInput模式默认配置 - 3个参数组，每组2个参数
+        // DynamicBindingInput模式默认配置 - 3个参数组，每组4个参数
         ModeConfig dynamicBinding = new ModeConfig(InteractionMode.DynamicBindingInput);
 
         ParameterGroup dynamicGroup1 = new ParameterGroup();
+        // 前2个参数：用于slider
         dynamicGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.65f, 0.2f));
         dynamicGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.55f, 0.25f));
+        // 后2个参数：用于灯光初始值
+        dynamicGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.35f, 0f));
+        dynamicGroup1.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         dynamicBinding.parameterGroups.Add(dynamicGroup1);
 
         ParameterGroup dynamicGroup2 = new ParameterGroup();
+        // 前2个参数：用于slider
         dynamicGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.35f, 0.2f));
         dynamicGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.6f, 0.18f));
+        // 后2个参数：用于灯光初始值
+        dynamicGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.55f, 0f));
+        dynamicGroup2.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         dynamicBinding.parameterGroups.Add(dynamicGroup2);
 
         ParameterGroup dynamicGroup3 = new ParameterGroup();
+        // 前2个参数：用于slider
         dynamicGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.OutterAngle, 0.5f, 0.22f));
         dynamicGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.InnerAngle, 0.3f, 0.18f));
+        // 后2个参数：用于灯光初始值
+        dynamicGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.Intensity, 0.65f, 0f));
+        dynamicGroup3.parameters.Add(new ParameterSettings(Slider_Light_Channel.LightParameterType.ShadowStrength, 0.5f, 0f));
         dynamicBinding.parameterGroups.Add(dynamicGroup3);
 
         modeConfigs.Add(dynamicBinding);
 
-        Debug.Log("[SliderParameterConfig] Default configs created for all 4 modes, each with 3 parameter groups (2 parameters per group)");
+        Debug.Log("[SliderParameterConfig] Default configs created for all 4 modes, each with 3 parameter groups (4 parameters per group: 2 for sliders, 2 for light initial values)");
 
 #if UNITY_EDITOR
         UnityEditor.EditorUtility.SetDirty(this);
