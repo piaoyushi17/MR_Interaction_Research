@@ -52,7 +52,7 @@ public class Mode_Title : MonoBehaviour
             SliderParameterConfig.InteractionMode.Training => "训练模式",
             SliderParameterConfig.InteractionMode.GestureInput => "手势输入",
             SliderParameterConfig.InteractionMode.ControllerInput => "控制器输入",
-            SliderParameterConfig.InteractionMode.DynamicBindingInput => "动态绑定输入",
+            SliderParameterConfig.InteractionMode.DynamicBindingInput => "动态绑定",
             _ => mode.ToString()
         };
     }

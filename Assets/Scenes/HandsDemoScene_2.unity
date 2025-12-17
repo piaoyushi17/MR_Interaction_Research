@@ -1200,7 +1200,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 975509e6041598846bd17bcd509cdb0f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Mode_Title
-  useChineseNames: 0
+  useChineseNames: 1
 --- !u!114 &223610619
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9664,7 +9664,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Current Mode
+  m_text: "\u5F53\u524D\u6A21\u5F0F"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b6967ed5f0053174aa3a40c0ede18e04, type: 2}
   m_sharedMaterial: {fileID: 4960430869002714231, guid: b6967ed5f0053174aa3a40c0ede18e04, type: 2}
