@@ -55,11 +55,32 @@ public class LightHandlerManager : MonoBehaviour
 
     private void Start()
     {
+        // 预先初始化所有单例管理器，避免运行时懒加载导致卡顿
+        InitializeManagers();
+
         // 初始化按钮可见性：创建按钮显示，保存按钮隐藏
         UpdateButtonVisibility();
 
         // 缓存并隐藏所有 light anchors
         CacheAndHideAllAnchors();
+    }
+
+    /// <summary>
+    /// 预先初始化所有单例管理器，避免运行时懒加载导致卡顿
+    /// </summary>
+    private void InitializeManagers()
+    {
+        // 强制初始化 DataLogger（触发单例创建和时间缓存初始化）
+        var dataLogger = DataLogger.Instance;
+        Debug.Log("[LightHandlerManager] DataLogger pre-initialized");
+
+        // 强制初始化 AudioManager
+        var audioManager = AudioManager.Instance;
+        Debug.Log("[LightHandlerManager] AudioManager pre-initialized");
+
+        // 强制初始化 GameManager
+        var gameManager = GameManager.Instance;
+        Debug.Log("[LightHandlerManager] GameManager pre-initialized");
     }
 
     /// <summary>
@@ -432,38 +453,14 @@ public class LightHandlerManager : MonoBehaviour
 
         if (config != null)
         {
-            // 使用反射设置config字段（因为它是private）
-            var configField = typeof(Slider_Controller).GetField("config", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (configField != null)
-            {
-                configField.SetValue(sliderController, config);
-            }
+            // 使用公共方法初始化 Slider（不再使用反射！）
+            sliderController.Initialize(
+                paramConfig: config,
+                mode: currentMode,
+                stageFlashChannel: stageFlashEventChannel,
+                sliderDataChannel: sliderDataEventChannel
+            );
 
-            // 设置当前模式
-            var modeField = typeof(Slider_Controller).GetField("currentMode", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (modeField != null)
-            {
-                modeField.SetValue(sliderController, currentMode);
-            }
-
-            // 设置舞台闪光事件通道
-            var stageFlashEventChannelField = typeof(Slider_Controller).GetField("stageFlashEventChannel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (stageFlashEventChannelField != null && stageFlashEventChannel != null)
-            {
-                stageFlashEventChannelField.SetValue(sliderController, stageFlashEventChannel);
-                Debug.Log($"[LightHandlerManager] Injected stage flash event channel to slider");
-            }
-
-            // 设置数据记录事件通道
-            var sliderDataEventChannelField = typeof(Slider_Controller).GetField("sliderDataEventChannel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (sliderDataEventChannelField != null && sliderDataEventChannel != null)
-            {
-                sliderDataEventChannelField.SetValue(sliderController, sliderDataEventChannel);
-                Debug.Log($"[LightHandlerManager] Injected slider data event channel to slider");
-            }
-
-            // 加载配置参数
-            sliderController.LoadParametersFromConfig();
             Debug.Log($"[LightHandlerManager] Configured slider for {parameterType} in mode {currentMode}");
         }
         else

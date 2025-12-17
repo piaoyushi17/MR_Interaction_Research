@@ -55,6 +55,22 @@ public class DataLogger : MonoBehaviour
         }
         _instance = this;
         DontDestroyOnLoad(gameObject);
+
+        // 预先初始化时间缓存，避免第一次记录时卡顿
+        InitializeTimeCache();
+    }
+
+    /// <summary>
+    /// 预先初始化时间缓存（在 Awake 中调用，避免运行时卡顿）
+    /// </summary>
+    private void InitializeTimeCache()
+    {
+        if (!_timeCacheInitialized)
+        {
+            _baseDateTime = DateTime.Now;  // 只在启动时调用一次 DateTime.Now
+            _baseRealtimeSinceStartup = Time.realtimeSinceStartup;
+            _timeCacheInitialized = true;
+        }
     }
 
     private void OnEnable()
@@ -96,6 +112,7 @@ public class DataLogger : MonoBehaviour
     /// </summary>
     private void OnPanelCreatedHandler(int handlerIndex, string mode)
     {
+        // 直接开始记录（现在很快，因为使用了时间缓存）
         StartRecording(handlerIndex, mode);
     }
 
@@ -139,9 +156,33 @@ public class DataLogger : MonoBehaviour
         isRecording = true;
         currentHandlerIndex = handlerIndex;
         currentMode = mode;
-        recordingStartTime = DateTime.Now;
 
-        Debug.Log($"Started recording: HandlerIndex={handlerIndex}, Mode={mode}");
+        // 使用缓存机制获取当前时间（避免 DateTime.Now 在 Android 上很慢）
+        recordingStartTime = GetCachedDateTime();
+
+        Debug.Log($"[DataLogger] Started recording: HandlerIndex={handlerIndex}, Mode={mode}");
+    }
+
+    // 缓存的基准时间（游戏启动时的时间）
+    private static DateTime _baseDateTime;
+    private static float _baseRealtimeSinceStartup;
+    private static bool _timeCacheInitialized = false;
+
+    /// <summary>
+    /// 获取当前时间（使用缓存机制避免 DateTime.Now 在 Android 上的性能问题）
+    /// </summary>
+    private DateTime GetCachedDateTime()
+    {
+        // 如果时间缓存未初始化（理论上不应该发生，因为 Awake 已经初始化了）
+        if (!_timeCacheInitialized)
+        {
+            InitializeTimeCache();
+        }
+
+        // 使用基准时间 + Unity 的相对时间来计算当前时间
+        // 这样避免了频繁调用 DateTime.Now（在 Android 上很慢，可能需要 250ms+）
+        float elapsedTime = Time.realtimeSinceStartup - _baseRealtimeSinceStartup;
+        return _baseDateTime.AddSeconds(elapsedTime);
     }
 
     /// <summary>
@@ -187,7 +228,7 @@ public class DataLogger : MonoBehaviour
     {
         if (!isRecording)
         {
-            Debug.LogWarning("No recording in progress.");
+            Debug.LogWarning("[DataLogger] No recording in progress.");
             return;
         }
 
@@ -202,8 +243,8 @@ public class DataLogger : MonoBehaviour
             string folderPath = Application.persistentDataPath;
             string filePath = Path.Combine(folderPath, fileName + ".csv");
 
-            Debug.Log($"Attempting to save CSV file: {filePath}");
-            Debug.Log($"Total data entries: {dataCache.Count}");
+            Debug.Log($"[DataLogger] Attempting to save CSV file: {filePath}");
+            Debug.Log($"[DataLogger] Total data entries: {dataCache.Count}");
 
             // 创建文件并写入数据
             using (StreamWriter writer = new StreamWriter(filePath, false))
@@ -219,7 +260,7 @@ public class DataLogger : MonoBehaviour
                 }
             }
 
-            Debug.Log($"CSV file saved successfully: {filePath}");
+            Debug.Log($"[DataLogger] CSV file saved successfully: {filePath}");
 
             // 重置记录状态
             isRecording = false;
@@ -227,7 +268,7 @@ public class DataLogger : MonoBehaviour
         }
         catch (Exception e)
         {
-            Debug.LogError($"Error saving CSV file: {e.Message}");
+            Debug.LogError($"[DataLogger] Error saving CSV file: {e.Message}");
         }
     }
 

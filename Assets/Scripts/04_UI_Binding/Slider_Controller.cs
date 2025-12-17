@@ -251,6 +251,26 @@ public class Slider_Controller : MonoBehaviour
         LoadParametersFromConfig();
     }
 
+    /// <summary>
+    /// 初始化 Slider 配置和事件通道（用于运行时动态创建的 Slider）
+    /// </summary>
+    public void Initialize(
+        SliderParameterConfig paramConfig,
+        SliderParameterConfig.InteractionMode mode,
+        StageFlashEventChannel stageFlashChannel,
+        SliderDataEventChannel sliderDataChannel)
+    {
+        config = paramConfig;
+        currentMode = mode;
+        stageFlashEventChannel = stageFlashChannel;
+        sliderDataEventChannel = sliderDataChannel;
+
+        // 加载配置参数
+        LoadParametersFromConfig();
+
+        Debug.Log($"[Slider_Controller] Initialized {gameObject.name} with config and event channels");
+    }
+
     private void OnDestroy()
     {
         if (_slider != null)
