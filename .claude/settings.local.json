@@ -15,7 +15,8 @@
       "mcp__mcp-unity__send_console_log",
       "mcp__mcp-unity__select_gameobject",
       "mcp__mcp-unity__update_component",
-      "mcp__mcp-unity__load_scene"
+      "mcp__mcp-unity__load_scene",
+      "Bash(if not exist \"Assets\\Editor\" mkdir \"Assets\\Editor\")"
     ],
     "deny": [],
     "ask": []
