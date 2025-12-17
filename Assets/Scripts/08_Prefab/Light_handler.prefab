@@ -133,10 +133,10 @@ Light:
   serializedVersion: 11
   m_Type: 0
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 8.6
+  m_Intensity: 5
   m_Range: 1.01
-  m_SpotAngle: 56.74483
-  m_InnerSpotAngle: 45.971672
+  m_SpotAngle: 20.07635
+  m_InnerSpotAngle: 10.26818
   m_CookieSize: 10
   m_Shadows:
     m_Type: 2

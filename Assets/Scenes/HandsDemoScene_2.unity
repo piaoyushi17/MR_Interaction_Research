@@ -9995,7 +9995,7 @@ Light:
   m_Lightmapping: 4
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
+  m_BounceIntensity: 0
   m_ColorTemperature: 6570
   m_UseColorTemperature: 0
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
@@ -10038,7 +10038,7 @@ MonoBehaviour:
   fadeDuration: 0.4
   correctColor: {r: 0, g: 1, b: 0, a: 1}
   faultColor: {r: 1, g: 0, b: 0, a: 1}
-  flashIntensity: 5
+  flashIntensity: 10
   modifyRangeOnFlash: 0
   flashRange: 10
 --- !u!114 &2056675027

@@ -116,7 +116,13 @@ public class LightHandlerSnapToAnchor : MonoBehaviour
             yield break;
         }
 
-
+        // 在开始吸附动画前，将 spot light 的 intensity 设置为 0
+        Light spotLight = GetComponentInChildren<Light>();
+        if (spotLight != null)
+        {
+            spotLight.intensity = 0f;
+            Debug.Log($"[LightHandlerSnapToAnchor] Set spot light intensity to 0 for {gameObject.name}");
+        }
 
         // 记录起始位置和旋转
         transform.GetPositionAndRotation(out Vector3 startPosition, out Quaternion startRotation);
