@@ -86,40 +86,40 @@ MonoBehaviour:
     parameterGroups:
     - parameters:
       - parameterType: 0
-        optimalValue: 0.65
-        rangeValue: 0.2
+        optimalValue: 0.66
+        rangeValue: 0.05
       - parameterType: 1
-        optimalValue: 0.55
-        rangeValue: 0.25
+        optimalValue: 0.81
+        rangeValue: 0.05
       - parameterType: 2
-        optimalValue: 0.973
+        optimalValue: 0.265
         rangeValue: 0
       - parameterType: 3
         optimalValue: 1
         rangeValue: 0
     - parameters:
       - parameterType: 0
-        optimalValue: 0.35
-        rangeValue: 0.2
+        optimalValue: 0.4
+        rangeValue: 0.05
       - parameterType: 2
-        optimalValue: 0.6
-        rangeValue: 0.18
+        optimalValue: 0.783
+        rangeValue: 0.05
       - parameterType: 1
-        optimalValue: 1
+        optimalValue: 0.892
         rangeValue: 0
       - parameterType: 3
-        optimalValue: 0.159
+        optimalValue: 0
         rangeValue: 0
     - parameters:
       - parameterType: 0
-        optimalValue: 0.5
-        rangeValue: 0.22
+        optimalValue: 0.533
+        rangeValue: 0.05
       - parameterType: 3
-        optimalValue: 0.3
-        rangeValue: 0.18
+        optimalValue: 0.7
+        rangeValue: 0.05
       - parameterType: 1
-        optimalValue: 0.155
+        optimalValue: 0.75
         rangeValue: 0
       - parameterType: 2
-        optimalValue: 0.06
+        optimalValue: 0.458
         rangeValue: 0

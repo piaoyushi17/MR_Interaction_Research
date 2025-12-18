@@ -232,12 +232,18 @@ public class Slider_Controller : MonoBehaviour
             return;
         }
 
-        SliderParameterConfig.ParameterSettings settings = config.GetParameterSettings(currentMode, parameterType);
+        if (handlerIndex < 0)
+        {
+            Debug.LogWarning($"[Slider_Controller] Handler index not set for {gameObject.name}, using default values");
+            return;
+        }
+
+        SliderParameterConfig.ParameterSettings settings = config.GetParameterSettings(currentMode, handlerIndex, parameterType);
         if (settings != null)
         {
             optimalValue = settings.optimalValue;
             rangeValue = settings.rangeValue;
-            Debug.Log($"[Slider_Controller] Loaded config for {gameObject.name}: Type={parameterType}, Mode={currentMode}, Optimal={optimalValue}, Range={rangeValue}");
+            Debug.Log($"[Slider_Controller] Loaded config for {gameObject.name}: Type={parameterType}, Mode={currentMode}, Handler={handlerIndex}, Optimal={optimalValue}, Range={rangeValue}");
         }
     }
 

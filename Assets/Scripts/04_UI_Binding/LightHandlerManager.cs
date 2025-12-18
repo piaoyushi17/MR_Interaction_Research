@@ -639,15 +639,19 @@ public class LightHandlerManager : MonoBehaviour
         switch (parameterType)
         {
             case Slider_Light_Channel.LightParameterType.Intensity:
-                light.intensity = value * 20f;
+                // Intensity 范围: 0 到 0.15
+                light.intensity = value * 0.15f;
                 break;
             case Slider_Light_Channel.LightParameterType.OutterAngle:
-                light.spotAngle = value * 100f;
+                // OutterAngle 范围: 0 到 140
+                light.spotAngle = value * 140f;
                 break;
             case Slider_Light_Channel.LightParameterType.InnerAngle:
+                // InnerAngle 范围: 0 到 100
                 light.innerSpotAngle = value * 100f;
                 break;
             case Slider_Light_Channel.LightParameterType.ShadowStrength:
+                // ShadowStrength 范围: 0 到 1
                 light.shadowStrength = value;
                 break;
         }

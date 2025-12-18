@@ -111,8 +111,41 @@ public class SliderParameterConfig : ScriptableObject
     }
 
     /// <summary>
-    /// 获取指定模式下某个参数的配置
+    /// 获取指定模式下某个参数的配置（根据 handlerIndex 和 parameterType）
     /// </summary>
+    public ParameterSettings GetParameterSettings(InteractionMode mode, int handlerIndex, Slider_Light_Channel.LightParameterType paramType)
+    {
+        ModeConfig modeConfig = GetModeConfig(mode);
+        if (modeConfig == null) return null;
+
+        // 检查 handlerIndex 是否在范围内
+        if (handlerIndex < 0 || handlerIndex >= modeConfig.parameterGroups.Count)
+        {
+            Debug.LogWarning($"[SliderParameterConfig] Handler index {handlerIndex} out of range for mode {mode}");
+            return null;
+        }
+
+        // 获取对应的参数组
+        ParameterGroup paramGroup = modeConfig.parameterGroups[handlerIndex];
+
+        // 在该参数组中查找匹配的参数类型
+        foreach (var param in paramGroup.parameters)
+        {
+            if (param.parameterType == paramType)
+            {
+                Debug.Log($"[SliderParameterConfig] Found parameter settings for {paramType} in mode {mode}, handler {handlerIndex}");
+                return param;
+            }
+        }
+
+        Debug.LogWarning($"[SliderParameterConfig] No parameter settings found for {paramType} in mode {mode}, handler {handlerIndex}");
+        return null;
+    }
+
+    /// <summary>
+    /// 获取指定模式下某个参数的配置（旧版本，不推荐使用，会返回第一个匹配的参数）
+    /// </summary>
+    [System.Obsolete("Use GetParameterSettings(mode, handlerIndex, paramType) instead")]
     public ParameterSettings GetParameterSettings(InteractionMode mode, Slider_Light_Channel.LightParameterType paramType)
     {
         ModeConfig modeConfig = GetModeConfig(mode);
