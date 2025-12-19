@@ -3486,7 +3486,7 @@ MonoBehaviour:
   trackerDataChannel: {fileID: 11400000, guid: d2eea58c1d8991d4b881062344b9ceec, type: 2}
   targetSliderType: 0
   mountedOnTop: 1
-  fullRotationDegrees: 120
+  fullRotationDegrees: 90
   grabHandlerHeightOffset: 0.12
   positionChangeThreshold: 0.1
   containerSpacing: 0.01
@@ -8266,7 +8266,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   currentMode: 1
-  modeSequence: 030000000100000002000000
+  modeSequence: 010000000100000002000000
   currentModeIndex: 0
   parameterConfig: {fileID: 11400000, guid: 90428c4ec607fe5499097307e5b276c3, type: 2}
 --- !u!4 &1238621083
