@@ -136,7 +136,6 @@ public class StageLightFlasher : MonoBehaviour
 
         // 渐变恢复
         float elapsedTime = 0f;
-        Color startColor = flashColor;
         float startIntensity = flashIntensity;
         float startRange = modifyRangeOnFlash ? flashRange : _originalRange;
 
@@ -145,8 +144,8 @@ public class StageLightFlasher : MonoBehaviour
             elapsedTime += Time.deltaTime;
             float t = elapsedTime / fadeDuration;
 
-            // 平滑插值
-            _spotLight.color = Color.Lerp(startColor, _originalColor, t);
+            // 保持闪光颜色不变，仅衰减强度
+            _spotLight.color = flashColor;
             _spotLight.intensity = Mathf.Lerp(startIntensity, _originalIntensity, t);
             if (modifyRangeOnFlash)
             {
@@ -156,8 +155,8 @@ public class StageLightFlasher : MonoBehaviour
             yield return null;
         }
 
-        // 确保完全恢复到原始状态（intensity 回到 0）
-        _spotLight.color = _originalColor;
+        // 确保完全恢复到原始状态（保持闪光颜色，intensity 回到原始值）
+        _spotLight.color = flashColor;
         _spotLight.intensity = _originalIntensity;
         if (modifyRangeOnFlash)
         {
@@ -167,7 +166,7 @@ public class StageLightFlasher : MonoBehaviour
         // 清除协程引用
         _currentFlashCoroutine = null;
 
-        Debug.Log("[StageLightFlasher] Flash completed, restored to original state (Intensity: 0)");
+        Debug.Log($"[StageLightFlasher] Flash completed, color remains {colorName}, intensity restored to {_originalIntensity}");
     }
 
     private void OnDestroy()
