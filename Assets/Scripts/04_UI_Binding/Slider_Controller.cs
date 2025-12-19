@@ -60,6 +60,15 @@ public class Slider_Controller : MonoBehaviour
     private enum LabelColorState { Initial, InRange, OutOfRange }
     private LabelColorState _lastColorState = LabelColorState.Initial;
 
+    [Header("Slider Background Control")]
+    [Tooltip("在 GestureInput 和 ControllerInput 模式下，根据用户调节的 slider 自动切换 sliderBg 的显示")]
+    [SerializeField] private bool enableSliderBgSwitching = true;
+
+    // SliderBg 引用（运行时自动查找）
+    private GameObject sliderBg0;
+    private GameObject sliderBg1;
+    private bool hasFoundSliderBgs = false;
+
 
 
 
@@ -73,6 +82,9 @@ public class Slider_Controller : MonoBehaviour
 
         // 播放音效
         PlayTikSound(value);
+
+        // 在 GestureInput 和 ControllerInput 模式下，切换 sliderBg 显示
+        SwitchSliderBgIfNeeded();
     }
 
     private void PlayTikSound(float currentValue)
@@ -283,5 +295,141 @@ public class Slider_Controller : MonoBehaviour
         {
             _slider.onValueChanged.RemoveListener(SendSliderValueChanged);
         }
+    }
+
+    /// <summary>
+    /// 查找 slider panel 中的 slider_bg0 和 slider_bg1
+    /// </summary>
+    private void FindSliderBackgrounds()
+    {
+        if (hasFoundSliderBgs)
+        {
+            return;
+        }
+
+        // 向上查找，找到包含 "Slider_Container" 的父对象
+        Transform currentParent = transform.parent;
+        Transform panelRoot = null;
+
+        // 最多向上查找 5 层
+        for (int i = 0; i < 5; i++)
+        {
+            if (currentParent == null)
+            {
+                break;
+            }
+
+            // 查找是否有兄弟节点包含 "Slider_Container"
+            if (currentParent.Find("Slider_Container_0") != null || currentParent.Find("Slider_Container_1") != null)
+            {
+                panelRoot = currentParent;
+                break;
+            }
+
+            currentParent = currentParent.parent;
+        }
+
+        if (panelRoot == null)
+        {
+            Debug.LogWarning($"[Slider_Controller] Could not find panel root for {gameObject.name}");
+            return;
+        }
+
+        // 查找 Slider_Container_0 和 Slider_Container_1
+        Transform container0 = panelRoot.Find("Slider_Container_0");
+        Transform container1 = panelRoot.Find("Slider_Container_1");
+
+        if (container0 != null)
+        {
+            Transform bg0Transform = container0.Find("slider_bg");
+            if (bg0Transform != null)
+            {
+                sliderBg0 = bg0Transform.gameObject;
+            }
+        }
+
+        if (container1 != null)
+        {
+            Transform bg1Transform = container1.Find("slider_bg");
+            if (bg1Transform != null)
+            {
+                sliderBg1 = bg1Transform.gameObject;
+            }
+        }
+
+        hasFoundSliderBgs = true;
+
+        Debug.Log($"[Slider_Controller] SliderBg references found for {gameObject.name}: sliderBg0={sliderBg0 != null}, sliderBg1={sliderBg1 != null}");
+    }
+
+    /// <summary>
+    /// 在 GestureInput 和 ControllerInput 模式下，根据当前调节的 slider 切换 sliderBg 显示
+    /// </summary>
+    private void SwitchSliderBgIfNeeded()
+    {
+        // 如果未启用此功能，直接返回
+        if (!enableSliderBgSwitching)
+        {
+            return;
+        }
+
+        // 检查当前模式
+        if (GameManager.Instance == null)
+        {
+            return;
+        }
+
+        SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
+
+        // 只在 GestureInput 和 ControllerInput 模式下切换
+        if (currentMode != SliderParameterConfig.InteractionMode.GestureInput &&
+            currentMode != SliderParameterConfig.InteractionMode.ControllerInput)
+        {
+            return;
+        }
+
+        // 延迟查找 sliderBg（第一次需要时才查找）
+        if (!hasFoundSliderBgs)
+        {
+            FindSliderBackgrounds();
+        }
+
+        // 如果没有找到两个 sliderBg，不进行切换
+        if (sliderBg0 == null || sliderBg1 == null)
+        {
+            return;
+        }
+
+        // 判断当前 slider 是哪一个（根据父对象名称）
+        Transform parent = transform.parent;
+        while (parent != null)
+        {
+            if (parent.name.Contains("Slider_Container_0"))
+            {
+                // 这是 slider0，激活 sliderBg0
+                if (!sliderBg0.activeSelf)
+                {
+                    sliderBg0.SetActive(true);
+                    sliderBg1.SetActive(false);
+                    Debug.Log($"[Slider_Controller] Switched to sliderBg0 (Mode: {currentMode})");
+                }
+                return;
+            }
+            else if (parent.name.Contains("Slider_Container_1"))
+            {
+                // 这是 slider1，激活 sliderBg1
+                if (!sliderBg1.activeSelf)
+                {
+                    sliderBg0.SetActive(false);
+                    sliderBg1.SetActive(true);
+                    Debug.Log($"[Slider_Controller] Switched to sliderBg1 (Mode: {currentMode})");
+                }
+                return;
+            }
+
+            parent = parent.parent;
+        }
+
+        Debug.LogWarning($"[Slider_Controller] Could not determine which slider container this slider belongs to: {gameObject.name}");
     }
 }
