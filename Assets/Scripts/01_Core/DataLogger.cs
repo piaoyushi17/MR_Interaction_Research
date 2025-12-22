@@ -27,6 +27,8 @@ public class DataLogger : MonoBehaviour
     // 数据缓存结构
     private class SliderDataEntry
     {
+        public string absoluteTimestamp;  // 绝对时间戳（格式：yyyy-MM-dd HH:mm:ss.fff）
+        public float panelDuration;       // panel 存在的时长（秒）
         public int frameNumber;
         public float sliderValue;
         public string sliderType;
@@ -212,9 +214,15 @@ public class DataLogger : MonoBehaviour
             return;
         }
 
+        // 获取当前时间和 panel 存在时长
+        DateTime currentTime = GetCachedDateTime();
+        float panelDuration = (float)(currentTime - recordingStartTime).TotalSeconds;
+
         // 创建数据条目并添加到缓存
         SliderDataEntry entry = new SliderDataEntry
         {
+            absoluteTimestamp = currentTime.ToString("yyyy-MM-dd HH:mm:ss.fff"),
+            panelDuration = panelDuration,
             frameNumber = frameNumber,
             sliderValue = sliderValue,
             sliderType = sliderType,
@@ -258,12 +266,12 @@ public class DataLogger : MonoBehaviour
             using (StreamWriter writer = new StreamWriter(filePath, false))
             {
                 // 写入 CSV 表头
-                writer.WriteLine("FrameNumber,SliderValue,SliderType,InputMode,HandlerIndex,OptimalValue,RangeValue,IsInRange");
+                writer.WriteLine("AbsoluteTimestamp,PanelDuration,FrameNumber,SliderValue,SliderType,InputMode,HandlerIndex,OptimalValue,RangeValue,IsInRange");
 
                 // 写入所有缓存的数据
                 foreach (var entry in dataCache)
                 {
-                    string line = $"{entry.frameNumber},{entry.sliderValue:F4},{entry.sliderType},{entry.inputMode},{entry.handlerIndex},{entry.optimalValue:F4},{entry.rangeValue:F4},{entry.isInRange}";
+                    string line = $"{entry.absoluteTimestamp},{entry.panelDuration:F3},{entry.frameNumber},{entry.sliderValue:F4},{entry.sliderType},{entry.inputMode},{entry.handlerIndex},{entry.optimalValue:F4},{entry.rangeValue:F4},{entry.isInRange}";
                     writer.WriteLine(line);
                 }
             }
