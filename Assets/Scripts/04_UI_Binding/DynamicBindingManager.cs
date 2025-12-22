@@ -312,6 +312,22 @@ public class DynamicBindingManager : MonoBehaviour
     }
 
     /// <summary>
+    /// 重置绑定（用于模式切换时强制解绑，例如从训练阶段切换到正式阶段）
+    /// </summary>
+    public void ResetBinding()
+    {
+        if (isBindingActive)
+        {
+            Debug.LogWarning("[DynamicBindingManager] Resetting binding for mode transition");
+            Unbind();
+        }
+        else
+        {
+            Debug.Log("[DynamicBindingManager] No active binding to reset");
+        }
+    }
+
+    /// <summary>
     /// 解除绑定
     /// </summary>
     private void Unbind()

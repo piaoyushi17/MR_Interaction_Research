@@ -118,6 +118,10 @@ public class GameManager : MonoBehaviour
             return false;
         }
 
+        // 记录切换前的阶段
+        bool wasInTrainingPhase = IsInTrainingPhase();
+        int previousModeIndex = currentModeIndex;
+
         // 移动到下一个索引
         currentModeIndex++;
 
@@ -128,11 +132,35 @@ public class GameManager : MonoBehaviour
             currentModeIndex = 0;
         }
 
+        // 检测是否从训练阶段切换到正式阶段
+        bool isNowInTrainingPhase = IsInTrainingPhase();
+        bool transitionedToFormalPhase = wasInTrainingPhase && !isNowInTrainingPhase;
+
         // 更新当前模式（从配置文件中读取）
         SliderParameterConfig.InteractionMode previousMode = currentMode;
         currentMode = parameterConfig.modeConfigs[currentModeIndex].mode;
 
         Debug.Log($"[GameManager] Mode switched: {previousMode} -> {currentMode} (index: {currentModeIndex}/{parameterConfig.modeConfigs.Count})");
+
+        // 如果从训练阶段切换到正式阶段，重置动态绑定
+        if (transitionedToFormalPhase)
+        {
+            Debug.LogWarning($"[GameManager] ========== TRANSITION: Training Phase -> Formal Phase ==========");
+            Debug.LogWarning($"[GameManager] Resetting dynamic binding for formal phase start");
+
+            // 查找 DynamicBindingManager 并重置绑定
+            DynamicBindingManager bindingManager = FindObjectOfType<DynamicBindingManager>();
+            if (bindingManager != null)
+            {
+                bindingManager.ResetBinding();
+                Debug.LogWarning("[GameManager] Dynamic binding reset completed");
+            }
+            else
+            {
+                Debug.LogWarning("[GameManager] DynamicBindingManager not found, cannot reset binding");
+            }
+        }
+
         return true;
     }
 
