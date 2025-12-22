@@ -6,7 +6,7 @@ using System.Linq;
 /// 随机配置生成器：在程序启动时生成随机的 SliderParameterConfig
 /// 执行顺序：-100（确保在 GameManager 之前执行）
 /// </summary>
-//[DefaultExecutionOrder(-20)]
+[DefaultExecutionOrder(-100)]
 public class RandomConfigGenerator : MonoBehaviour
 {
     [Header("Fixed Parameter Groups")]
