@@ -9,6 +9,15 @@ using System.Linq;
 [DefaultExecutionOrder(-100)]
 public class RandomConfigGenerator : MonoBehaviour
 {
+    [Header("Training Mode")]
+    [SerializeField]
+    [Tooltip("是否启用训练模式（启用后会先运行训练配置，训练期间不采集数据）")]
+    private bool enableTrainingMode = false;
+
+    [SerializeField]
+    [Tooltip("训练用的3组参数配置（仅在启用训练模式时使用）")]
+    private ParameterGroupData[] trainingParameterGroups = new ParameterGroupData[3];
+
     [Header("Fixed Parameter Groups")]
     [SerializeField]
     [Tooltip("固定的3组参数配置（将被随机分配给各个模式）")]
@@ -51,14 +60,56 @@ public class RandomConfigGenerator : MonoBehaviour
         Debug.LogWarning("[RandomConfigGenerator] ========== AWAKE CALLED ==========");
         Debug.LogWarning($"[RandomConfigGenerator] GameObject: {gameObject.name}, Active: {gameObject.activeInHierarchy}");
         Debug.LogWarning($"[RandomConfigGenerator] Script enabled: {enabled}");
+        Debug.LogWarning($"[RandomConfigGenerator] Training mode enabled: {enableTrainingMode}");
 
         try
         {
-            // 检查 fixedParameterGroups 是否已初始化
+            // 检查并输出 trainingParameterGroups 配置
+            if (enableTrainingMode)
+            {
+                Debug.LogWarning("[RandomConfigGenerator] ========== TRAINING PARAMETER GROUPS (from Inspector) ==========");
+                if (trainingParameterGroups == null || trainingParameterGroups.Length == 0)
+                {
+                    Debug.LogError("[RandomConfigGenerator] ERROR: trainingParameterGroups is null or empty!");
+                }
+                else
+                {
+                    for (int i = 0; i < trainingParameterGroups.Length; i++)
+                    {
+                        Debug.LogWarning($"[RandomConfigGenerator] trainingParameterGroups[{i}]:");
+                        var group = trainingParameterGroups[i];
+                        if (group != null && group.parameters != null)
+                        {
+                            for (int j = 0; j < Mathf.Min(2, group.parameters.Length); j++)
+                            {
+                                var param = group.parameters[j];
+                                Debug.LogWarning($"[RandomConfigGenerator]   Param[{j}]: Type={param.parameterType}, Optimal={param.optimalValue:F3}, Range={param.rangeValue:F3}");
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 检查并输出 fixedParameterGroups 配置
+            Debug.LogWarning("[RandomConfigGenerator] ========== FIXED PARAMETER GROUPS (from Inspector) ==========");
             if (fixedParameterGroups == null || fixedParameterGroups.Length == 0)
             {
                 Debug.LogError("[RandomConfigGenerator] ERROR: fixedParameterGroups is null or empty! Please initialize it in the Inspector.");
                 return;
+            }
+
+            for (int i = 0; i < fixedParameterGroups.Length; i++)
+            {
+                Debug.LogWarning($"[RandomConfigGenerator] fixedParameterGroups[{i}]:");
+                var group = fixedParameterGroups[i];
+                if (group != null && group.parameters != null)
+                {
+                    for (int j = 0; j < Mathf.Min(2, group.parameters.Length); j++)
+                    {
+                        var param = group.parameters[j];
+                        Debug.LogWarning($"[RandomConfigGenerator]   Param[{j}]: Type={param.parameterType}, Optimal={param.optimalValue:F3}, Range={param.rangeValue:F3}");
+                    }
+                }
             }
 
             Debug.LogWarning($"[RandomConfigGenerator] fixedParameterGroups count: {fixedParameterGroups.Length}");
@@ -116,8 +167,9 @@ public class RandomConfigGenerator : MonoBehaviour
 
         if (generatedConfig != null && GameManager.Instance != null)
         {
-            GameManager.Instance.SetParameterConfig(generatedConfig);
-            Debug.LogWarning("[RandomConfigGenerator] Config re-assigned to GameManager after initialization");
+            int trainingCount = enableTrainingMode ? 3 : 0;
+            GameManager.Instance.SetParameterConfig(generatedConfig, trainingCount);
+            Debug.LogWarning($"[RandomConfigGenerator] Config re-assigned to GameManager after initialization (trainingModeCount={trainingCount})");
         }
         else
         {
@@ -143,6 +195,14 @@ public class RandomConfigGenerator : MonoBehaviour
 
             Debug.LogWarning("[RandomConfigGenerator] ScriptableObject created successfully");
 
+            // === 如果启用训练模式，先生成训练配置 ===
+            if (enableTrainingMode)
+            {
+                Debug.LogWarning("[RandomConfigGenerator] Training mode ENABLED - generating training configs first");
+                GenerateTrainingConfigs();
+            }
+
+            // === 生成正式配置 ===
             // 1. 定义3个模式（不包含 Training）
             SliderParameterConfig.InteractionMode[] modes = new SliderParameterConfig.InteractionMode[]
             {
@@ -158,7 +218,7 @@ public class RandomConfigGenerator : MonoBehaviour
             int[] baseTaskOrder = { 0, 1, 2 };
             baseTaskOrder = ShuffleArray(baseTaskOrder);
 
-            Debug.LogWarning($"[RandomConfigGenerator] Generated mode sequence: {string.Join(" -> ", shuffledModes)}");
+            Debug.LogWarning($"[RandomConfigGenerator] Generated formal mode sequence: {string.Join(" -> ", shuffledModes)}");
             Debug.LogWarning($"[RandomConfigGenerator] Base task order: [{string.Join(", ", baseTaskOrder)}]");
 
             // 4. 遍历模式，并应用循环位移 (Offset)
@@ -178,6 +238,8 @@ public class RandomConfigGenerator : MonoBehaviour
                     ParameterGroupData sourceGroup = fixedParameterGroups[taskIndex];
                     SliderParameterConfig.ParameterGroup paramGroup = new SliderParameterConfig.ParameterGroup();
 
+                    Debug.LogWarning($"[RandomConfigGenerator] >>> FORMAL MODE - Reading from fixedParameterGroups[{taskIndex}]");
+
                     // 复制4个参数
                     for (int paramIndex = 0; paramIndex < 4; paramIndex++)
                     {
@@ -188,6 +250,12 @@ public class RandomConfigGenerator : MonoBehaviour
                             sourceParam.rangeValue
                         );
                         paramGroup.parameters.Add(newParam);
+
+                        // 输出前两个参数的详细信息（这是用户可见的slider参数）
+                        if (paramIndex < 2)
+                        {
+                            Debug.LogWarning($"[RandomConfigGenerator]     Param[{paramIndex}]: Type={sourceParam.parameterType}, Optimal={sourceParam.optimalValue:F3}, Range={sourceParam.rangeValue:F3}");
+                        }
                     }
 
                     modeConfig.parameterGroups.Add(paramGroup);
@@ -197,11 +265,12 @@ public class RandomConfigGenerator : MonoBehaviour
                 generatedConfig.modeConfigs.Add(modeConfig);
             }
 
-            // 将生成的配置设置到 GameManager
+            // 将生成的配置设置到 GameManager，并告知训练模式数量
             if (GameManager.Instance != null)
             {
-                GameManager.Instance.SetParameterConfig(generatedConfig);
-                Debug.Log("[RandomConfigGenerator] Generated config assigned to GameManager");
+                int trainingCount = enableTrainingMode ? 3 : 0;
+                GameManager.Instance.SetParameterConfig(generatedConfig, trainingCount);
+                Debug.Log($"[RandomConfigGenerator] Generated config assigned to GameManager (trainingModeCount={trainingCount})");
             }
             else
             {
@@ -219,6 +288,67 @@ public class RandomConfigGenerator : MonoBehaviour
         catch (System.Exception e)
         {
             Debug.LogError($"[RandomConfigGenerator] EXCEPTION in GenerateRandomConfig: {e.Message}\n{e.StackTrace}");
+        }
+    }
+
+    /// <summary>
+    /// 生成训练模式的配置（使用 GestureInput、ControllerInput、DynamicBindingInput，每个模式3个参数组）
+    /// </summary>
+    private void GenerateTrainingConfigs()
+    {
+        // 检查 trainingParameterGroups 是否已初始化
+        if (trainingParameterGroups == null || trainingParameterGroups.Length == 0)
+        {
+            Debug.LogError("[RandomConfigGenerator] ERROR: trainingParameterGroups is null or empty! Cannot generate training configs.");
+            return;
+        }
+
+        // 定义训练阶段使用的3个模式
+        SliderParameterConfig.InteractionMode[] trainingModes = new SliderParameterConfig.InteractionMode[]
+        {
+            SliderParameterConfig.InteractionMode.GestureInput,        // 训练模式1
+            SliderParameterConfig.InteractionMode.ControllerInput,     // 训练模式2
+            SliderParameterConfig.InteractionMode.DynamicBindingInput  // 训练模式3
+        };
+
+        // 生成3个训练配置（每个配置对应一个模式，包含3个参数组）
+        for (int i = 0; i < 3; i++)
+        {
+            SliderParameterConfig.ModeConfig trainingConfig = new SliderParameterConfig.ModeConfig(trainingModes[i]);
+
+            Debug.LogWarning($"[RandomConfigGenerator] >>> TRAINING MODE {i + 1}/3: {trainingModes[i]}");
+
+            // 每个训练模式配置包含3个参数组（来自 trainingParameterGroups[0], [1], [2]）
+            for (int groupIndex = 0; groupIndex < 3; groupIndex++)
+            {
+                ParameterGroupData sourceGroup = trainingParameterGroups[groupIndex];
+                SliderParameterConfig.ParameterGroup paramGroup = new SliderParameterConfig.ParameterGroup();
+
+                Debug.LogWarning($"[RandomConfigGenerator]   Reading from trainingParameterGroups[{groupIndex}]");
+
+                // 复制4个参数
+                for (int paramIndex = 0; paramIndex < 4; paramIndex++)
+                {
+                    ParameterData sourceParam = sourceGroup.parameters[paramIndex];
+                    SliderParameterConfig.ParameterSettings newParam = new SliderParameterConfig.ParameterSettings(
+                        sourceParam.parameterType,
+                        sourceParam.optimalValue,
+                        sourceParam.rangeValue
+                    );
+                    paramGroup.parameters.Add(newParam);
+
+                    // 输出前两个参数的详细信息（这是用户可见的slider参数）
+                    if (paramIndex < 2)
+                    {
+                        Debug.LogWarning($"[RandomConfigGenerator]     Param[{paramIndex}]: Type={sourceParam.parameterType}, Optimal={sourceParam.optimalValue:F3}, Range={sourceParam.rangeValue:F3}");
+                    }
+                }
+
+                trainingConfig.parameterGroups.Add(paramGroup);
+            }
+
+            generatedConfig.modeConfigs.Add(trainingConfig);
+            Debug.LogWarning($"[RandomConfigGenerator] Training config {i + 1}/3 added: Mode={trainingModes[i]}, ParameterGroups=3");
         }
     }
 

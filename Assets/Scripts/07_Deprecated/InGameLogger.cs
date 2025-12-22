@@ -9,7 +9,7 @@ public class InGameLogger : MonoBehaviour
     public TextMeshProUGUI logText; // �����TextMeshPro���������д�����������
 
     private string _logContent = "";
-    private const int MaxLogLines = 25; // �����ʾ����־����
+    private const int MaxLogLines = 50; // �����ʾ����־����
     private System.Collections.Generic.Queue<string> _logQueue = new System.Collections.Generic.Queue<string>();
 
     void OnEnable()

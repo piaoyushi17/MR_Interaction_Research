@@ -150,6 +150,14 @@ public class DataLogger : MonoBehaviour
     /// <param name="mode">当前输入模式</param>
     private void StartRecording(int handlerIndex, string mode)
     {
+        // 检查当前是否处于训练阶段，如果是则不记录数据
+        if (GameManager.Instance != null && GameManager.Instance.IsInTrainingPhase())
+        {
+            Debug.LogWarning($"[DataLogger] In training phase - data recording SKIPPED for HandlerIndex={handlerIndex}, Mode={mode}");
+            isRecording = false;
+            return;
+        }
+
         // 清空之前的缓存
         dataCache.Clear();
 

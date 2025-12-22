@@ -376,9 +376,10 @@ public class LightHandlerManager : MonoBehaviour
             return;
         }
 
-        // 从GameManager获取当前模式和配置文件
+        // 从GameManager获取当前模式、配置文件和模式索引
         SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
         SliderParameterConfig config = GameManager.Instance.GetParameterConfig();
+        int currentModeIndex = GameManager.Instance.GetCurrentModeIndex();
 
         if (config == null)
         {
@@ -386,11 +387,11 @@ public class LightHandlerManager : MonoBehaviour
             return;
         }
 
-        // 获取当前模式的配置
-        SliderParameterConfig.ModeConfig modeConfig = config.GetModeConfig(currentMode);
+        // 使用 modeIndex 获取配置（避免训练/正式模式冲突）
+        SliderParameterConfig.ModeConfig modeConfig = config.GetModeConfigByIndex(currentModeIndex);
         if (modeConfig == null)
         {
-            Debug.LogWarning($"[LightHandlerManager] No config found for mode {currentMode}");
+            Debug.LogWarning($"[LightHandlerManager] No config found at modeIndex {currentModeIndex}");
             return;
         }
 
@@ -576,9 +577,10 @@ public class LightHandlerManager : MonoBehaviour
             return;
         }
 
-        // 从GameManager获取当前模式和配置文件
+        // 从GameManager获取当前模式、配置文件和模式索引
         SliderParameterConfig.InteractionMode currentMode = GameManager.Instance.GetCurrentMode();
         SliderParameterConfig config = GameManager.Instance.GetParameterConfig();
+        int currentModeIndex = GameManager.Instance.GetCurrentModeIndex();
 
         if (config == null)
         {
@@ -586,11 +588,11 @@ public class LightHandlerManager : MonoBehaviour
             return;
         }
 
-        // 获取当前模式的配置
-        SliderParameterConfig.ModeConfig modeConfig = config.GetModeConfig(currentMode);
+        // 使用 modeIndex 获取配置（避免训练/正式模式冲突）
+        SliderParameterConfig.ModeConfig modeConfig = config.GetModeConfigByIndex(currentModeIndex);
         if (modeConfig == null)
         {
-            Debug.LogWarning($"[LightHandlerManager] No config found for mode {currentMode}");
+            Debug.LogWarning($"[LightHandlerManager] No config found at modeIndex {currentModeIndex}");
             return;
         }
 

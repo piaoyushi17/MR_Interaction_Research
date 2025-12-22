@@ -111,6 +111,53 @@ public class SliderParameterConfig : ScriptableObject
     }
 
     /// <summary>
+    /// 根据索引获取配置（用于支持训练/正式模式的区分）
+    /// </summary>
+    public ModeConfig GetModeConfigByIndex(int modeIndex)
+    {
+        if (modeIndex < 0 || modeIndex >= modeConfigs.Count)
+        {
+            Debug.LogError($"[SliderParameterConfig] Mode index {modeIndex} out of range (0-{modeConfigs.Count - 1})");
+            return null;
+        }
+
+        Debug.Log($"[SliderParameterConfig] Found config at index {modeIndex}: {modeConfigs[modeIndex].mode}");
+        return modeConfigs[modeIndex];
+    }
+
+    /// <summary>
+    /// 根据模式索引获取参数配置（推荐使用此方法以正确区分训练/正式阶段）
+    /// </summary>
+    public ParameterSettings GetParameterSettingsByIndex(int modeIndex, int handlerIndex, Slider_Light_Channel.LightParameterType paramType)
+    {
+        ModeConfig modeConfig = GetModeConfigByIndex(modeIndex);
+        if (modeConfig == null) return null;
+
+        // 检查 handlerIndex 是否在范围内
+        if (handlerIndex < 0 || handlerIndex >= modeConfig.parameterGroups.Count)
+        {
+            Debug.LogWarning($"[SliderParameterConfig] Handler index {handlerIndex} out of range for mode index {modeIndex}");
+            return null;
+        }
+
+        // 获取对应的参数组
+        ParameterGroup paramGroup = modeConfig.parameterGroups[handlerIndex];
+
+        // 在该参数组中查找匹配的参数类型
+        foreach (var param in paramGroup.parameters)
+        {
+            if (param.parameterType == paramType)
+            {
+                Debug.Log($"[SliderParameterConfig] Found parameter settings for {paramType} at modeIndex={modeIndex}, handler={handlerIndex}");
+                return param;
+            }
+        }
+
+        Debug.LogWarning($"[SliderParameterConfig] No parameter settings found for {paramType} at modeIndex={modeIndex}, handler={handlerIndex}");
+        return null;
+    }
+
+    /// <summary>
     /// 获取指定模式下某个参数的配置（根据 handlerIndex 和 parameterType）
     /// </summary>
     public ParameterSettings GetParameterSettings(InteractionMode mode, int handlerIndex, Slider_Light_Channel.LightParameterType paramType)

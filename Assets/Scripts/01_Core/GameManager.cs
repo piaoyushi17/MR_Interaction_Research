@@ -40,6 +40,10 @@ public class GameManager : MonoBehaviour
     [Tooltip("当前在模式序列中的索引")]
     private int currentModeIndex = 0;
 
+    [SerializeField]
+    [Tooltip("训练模式的数量（从配置中自动检测）")]
+    private int trainingModeCount = 0;
+
     [Header("Configuration")]
     [SerializeField]
     [Tooltip("Slider参数配置文件")]
@@ -73,13 +77,33 @@ public class GameManager : MonoBehaviour
     /// <summary>
     /// 设置配置文件并重新初始化当前模式
     /// </summary>
-    public void SetParameterConfig(SliderParameterConfig config)
+    /// <param name="config">配置文件</param>
+    /// <param name="trainingCount">训练模式数量（默认0表示无训练模式）</param>
+    public void SetParameterConfig(SliderParameterConfig config, int trainingCount = 0)
     {
         parameterConfig = config;
-        Debug.LogWarning("[GameManager] Parameter config updated");
+        trainingModeCount = trainingCount;
+
+        Debug.LogWarning($"[GameManager] Parameter config updated (trainingModeCount={trainingModeCount})");
 
         // 重新从配置中初始化当前模式
         InitializeModeFromSequence();
+    }
+
+    /// <summary>
+    /// 判断当前是否处于训练模式阶段
+    /// </summary>
+    public bool IsInTrainingPhase()
+    {
+        return currentModeIndex < trainingModeCount;
+    }
+
+    /// <summary>
+    /// 获取训练模式的数量
+    /// </summary>
+    public int GetTrainingModeCount()
+    {
+        return trainingModeCount;
     }
 
     /// <summary>

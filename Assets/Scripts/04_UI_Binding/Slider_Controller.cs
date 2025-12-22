@@ -250,12 +250,34 @@ public class Slider_Controller : MonoBehaviour
             return;
         }
 
-        SliderParameterConfig.ParameterSettings settings = config.GetParameterSettings(currentMode, handlerIndex, parameterType);
+        // 获取当前模式索引（用于正确区分训练/正式阶段）
+        int currentModeIndex = GameManager.Instance != null ? GameManager.Instance.GetCurrentModeIndex() : -1;
+
+        SliderParameterConfig.ParameterSettings settings = null;
+
+        // 优先使用 modeIndex 查找（避免训练/正式模式冲突）
+        if (currentModeIndex >= 0)
+        {
+            settings = config.GetParameterSettingsByIndex(currentModeIndex, handlerIndex, parameterType);
+        }
+        // 降级方案：使用 mode 名称查找（兼容旧代码）
+        else
+        {
+            Debug.LogWarning($"[Slider_Controller] Cannot get modeIndex, falling back to mode-based lookup");
+            settings = config.GetParameterSettings(currentMode, handlerIndex, parameterType);
+        }
+
         if (settings != null)
         {
             optimalValue = settings.optimalValue;
             rangeValue = settings.rangeValue;
-            Debug.Log($"[Slider_Controller] Loaded config for {gameObject.name}: Type={parameterType}, Mode={currentMode}, Handler={handlerIndex}, Optimal={optimalValue}, Range={rangeValue}");
+
+            // 显示当前是训练阶段还是正式阶段
+            bool isTraining = GameManager.Instance != null && GameManager.Instance.IsInTrainingPhase();
+            int totalModes = GameManager.Instance != null ? GameManager.Instance.GetModeSequenceLength() : 0;
+            string phaseInfo = isTraining ? "[TRAINING PHASE]" : "[FORMAL PHASE]";
+
+            Debug.Log($"[Slider_Controller] {phaseInfo} Loaded config for {gameObject.name}: Type={parameterType}, Mode={currentMode}, Handler={handlerIndex}, ModeIndex={currentModeIndex}/{totalModes}, Optimal={optimalValue}, Range={rangeValue}");
         }
     }
 
