@@ -143,36 +143,45 @@ public class RandomConfigGenerator : MonoBehaviour
 
             Debug.LogWarning("[RandomConfigGenerator] ScriptableObject created successfully");
 
-            // 定义3个模式（不包含 Training）
+            // 1. 定义3个模式（不包含 Training）
             SliderParameterConfig.InteractionMode[] modes = new SliderParameterConfig.InteractionMode[]
             {
-            SliderParameterConfig.InteractionMode.GestureInput,
-            SliderParameterConfig.InteractionMode.ControllerInput,
-            SliderParameterConfig.InteractionMode.DynamicBindingInput
+                SliderParameterConfig.InteractionMode.GestureInput,
+                SliderParameterConfig.InteractionMode.ControllerInput,
+                SliderParameterConfig.InteractionMode.DynamicBindingInput
             };
 
-            // 随机打乱模式顺序
+            // 2. 随机打乱模式顺序
             SliderParameterConfig.InteractionMode[] shuffledModes = ShuffleArray(modes);
 
-            Debug.LogWarning($"[RandomConfigGenerator] Generated mode sequence: {string.Join(" -> ", shuffledModes)}");
+            // 3. 生成一个初始的任务索引随机排列 (比如 1, 0, 2)
+            int[] baseTaskOrder = { 0, 1, 2 };
+            baseTaskOrder = ShuffleArray(baseTaskOrder);
 
-            // 为每个模式创建配置
-            foreach (var mode in shuffledModes)
+            Debug.LogWarning($"[RandomConfigGenerator] Generated mode sequence: {string.Join(" -> ", shuffledModes)}");
+            Debug.LogWarning($"[RandomConfigGenerator] Base task order: [{string.Join(", ", baseTaskOrder)}]");
+
+            // 4. 遍历模式，并应用循环位移 (Offset)
+            for (int i = 0; i < shuffledModes.Length; i++)
             {
+                var mode = shuffledModes[i];
                 SliderParameterConfig.ModeConfig modeConfig = new SliderParameterConfig.ModeConfig(mode);
 
-                // 随机打乱参数组顺序
-                ParameterGroupData[] shuffledGroups = ShuffleArray(fixedParameterGroups);
+                Debug.LogWarning($"[RandomConfigGenerator] Mode {mode} is at position {i}.");
 
-                // 为每个参数组创建配置
-                for (int groupIndex = 0; groupIndex < shuffledGroups.Length; groupIndex++)
+                // 计算当前模式的任务顺序：通过 baseTaskOrder 循环位移 i 位
+                for (int j = 0; j < baseTaskOrder.Length; j++)
                 {
+                    // 关键逻辑：(j + i) % length 确保了每个模式的任务顺序都是 base 的不同位移版本
+                    int taskIndex = baseTaskOrder[(j + i) % baseTaskOrder.Length];
+
+                    ParameterGroupData sourceGroup = fixedParameterGroups[taskIndex];
                     SliderParameterConfig.ParameterGroup paramGroup = new SliderParameterConfig.ParameterGroup();
 
                     // 复制4个参数
                     for (int paramIndex = 0; paramIndex < 4; paramIndex++)
                     {
-                        ParameterData sourceParam = shuffledGroups[groupIndex].parameters[paramIndex];
+                        ParameterData sourceParam = sourceGroup.parameters[paramIndex];
                         SliderParameterConfig.ParameterSettings newParam = new SliderParameterConfig.ParameterSettings(
                             sourceParam.parameterType,
                             sourceParam.optimalValue,
@@ -182,6 +191,7 @@ public class RandomConfigGenerator : MonoBehaviour
                     }
 
                     modeConfig.parameterGroups.Add(paramGroup);
+                    Debug.Log($"[RandomConfigGenerator] --- Task {taskIndex} added to {mode} at position {j}");
                 }
 
                 generatedConfig.modeConfigs.Add(modeConfig);
