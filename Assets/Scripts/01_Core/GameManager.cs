@@ -37,15 +37,6 @@ public class GameManager : MonoBehaviour
 
     [Header("Mode Sequence Configuration")]
     [SerializeField]
-    [Tooltip("模式切换顺序（在编辑器中配置）")]
-    private SliderParameterConfig.InteractionMode[] modeSequence = new SliderParameterConfig.InteractionMode[]
-    {
-        SliderParameterConfig.InteractionMode.GestureInput,
-        SliderParameterConfig.InteractionMode.ControllerInput,
-        SliderParameterConfig.InteractionMode.DynamicBindingInput
-    };
-
-    [SerializeField]
     [Tooltip("当前在模式序列中的索引")]
     private int currentModeIndex = 0;
 
@@ -80,23 +71,26 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 设置配置文件
+    /// 设置配置文件并重新初始化当前模式
     /// </summary>
     public void SetParameterConfig(SliderParameterConfig config)
     {
         parameterConfig = config;
-        Debug.Log("[GameManager] Parameter config updated");
+        Debug.LogWarning("[GameManager] Parameter config updated");
+
+        // 重新从配置中初始化当前模式
+        InitializeModeFromSequence();
     }
 
     /// <summary>
-    /// 切换到下一个模式（根据配置的模式顺序）
+    /// 切换到下一个模式（根据配置文件中的模式顺序）
     /// </summary>
     /// <returns>切换是否成功（如果已经是最后一个模式则返回false）</returns>
     public bool SwitchToNextMode()
     {
-        if (modeSequence == null || modeSequence.Length == 0)
+        if (parameterConfig == null || parameterConfig.modeConfigs == null || parameterConfig.modeConfigs.Count == 0)
         {
-            Debug.LogError("[GameManager] Cannot switch mode: mode sequence is empty!");
+            Debug.LogError("[GameManager] Cannot switch mode: parameter config is empty!");
             return false;
         }
 
@@ -104,17 +98,17 @@ public class GameManager : MonoBehaviour
         currentModeIndex++;
 
         // 如果超出范围，循环回到第一个模式
-        if (currentModeIndex >= modeSequence.Length)
+        if (currentModeIndex >= parameterConfig.modeConfigs.Count)
         {
             Debug.Log("[GameManager] Reached end of mode sequence, cycling back to first mode");
             currentModeIndex = 0;
         }
 
-        // 更新当前模式
+        // 更新当前模式（从配置文件中读取）
         SliderParameterConfig.InteractionMode previousMode = currentMode;
-        currentMode = modeSequence[currentModeIndex];
+        currentMode = parameterConfig.modeConfigs[currentModeIndex].mode;
 
-        Debug.Log($"[GameManager] Mode switched: {previousMode} -> {currentMode} (index: {currentModeIndex}/{modeSequence.Length})");
+        Debug.Log($"[GameManager] Mode switched: {previousMode} -> {currentMode} (index: {currentModeIndex}/{parameterConfig.modeConfigs.Count})");
         return true;
     }
 
@@ -127,11 +121,29 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 获取模式序列的总长度
+    /// 获取模式序列的总长度（从配置文件中读取）
     /// </summary>
     public int GetModeSequenceLength()
     {
-        return modeSequence != null ? modeSequence.Length : 0;
+        return parameterConfig != null && parameterConfig.modeConfigs != null ? parameterConfig.modeConfigs.Count : 0;
+    }
+
+    /// <summary>
+    /// 获取配置文件中的模式序列
+    /// </summary>
+    public SliderParameterConfig.InteractionMode[] GetModeSequence()
+    {
+        if (parameterConfig == null || parameterConfig.modeConfigs == null || parameterConfig.modeConfigs.Count == 0)
+        {
+            return new SliderParameterConfig.InteractionMode[0];
+        }
+
+        SliderParameterConfig.InteractionMode[] sequence = new SliderParameterConfig.InteractionMode[parameterConfig.modeConfigs.Count];
+        for (int i = 0; i < parameterConfig.modeConfigs.Count; i++)
+        {
+            sequence[i] = parameterConfig.modeConfigs[i].mode;
+        }
+        return sequence;
     }
 
     private void Awake()
@@ -155,21 +167,24 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 根据模式序列初始化当前模式
+    /// 根据配置文件中的模式序列初始化当前模式
     /// </summary>
     private void InitializeModeFromSequence()
     {
-        if (modeSequence == null || modeSequence.Length == 0)
+        if (parameterConfig == null || parameterConfig.modeConfigs == null || parameterConfig.modeConfigs.Count == 0)
         {
-            Debug.LogWarning("[GameManager] Mode sequence is empty! Using default mode: GestureInput");
+            Debug.LogWarning("[GameManager] Parameter config is empty! Using default mode: GestureInput");
             currentMode = SliderParameterConfig.InteractionMode.GestureInput;
             currentModeIndex = 0;
             return;
         }
 
         currentModeIndex = 0;
-        currentMode = modeSequence[currentModeIndex];
-        Debug.Log($"[GameManager] Mode initialized from sequence: {currentMode}");
+        currentMode = parameterConfig.modeConfigs[currentModeIndex].mode;
+        Debug.LogWarning($"[GameManager] ========== MODE INITIALIZED ==========");
+        Debug.LogWarning($"[GameManager] Current Mode: {currentMode}");
+        Debug.LogWarning($"[GameManager] Mode Index: {currentModeIndex} of {parameterConfig.modeConfigs.Count}");
+        Debug.LogWarning($"[GameManager] =========================================");
     }
 
     private void OnDestroy()
