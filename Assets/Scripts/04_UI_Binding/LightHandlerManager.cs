@@ -347,7 +347,11 @@ public class LightHandlerManager : MonoBehaviour
         if (panelLifecycleEventChannel != null)
         {
             string currentMode = GameManager.Instance.GetCurrentMode().ToString();
-            panelLifecycleEventChannel.BroadcastPanelCreated(currentHandlerIndex, currentMode);
+
+            // 获取第二个 slider 的类型（用于文件命名）
+            string secondSliderType = GetSecondSliderType(currentHandlerIndex);
+
+            panelLifecycleEventChannel.BroadcastPanelCreated(currentHandlerIndex, currentMode, secondSliderType);
         }
 
         // 在 DynamicBindingInput 模式下，如果已有活跃绑定，自动将新 panel 绑定到 tracker
@@ -420,6 +424,52 @@ public class LightHandlerManager : MonoBehaviour
         ConfigureSlider(sliderControllers[1], param2.parameterType, GetLabelKey(param2.parameterType), handlerIndex);
 
         Debug.Log($"[LightHandlerManager] Handler {handlerIndex}: Configured sliders for {param1.parameterType} and {param2.parameterType}");
+    }
+
+    /// <summary>
+    /// 获取第二个 slider 的参数类型（用于文件命名）
+    /// </summary>
+    /// <param name="handlerIndex">Handler 序号</param>
+    /// <returns>第二个 slider 的参数类型字符串</returns>
+    private string GetSecondSliderType(int handlerIndex)
+    {
+        // 从 GameManager 获取当前模式索引和配置文件
+        int currentModeIndex = GameManager.Instance.GetCurrentModeIndex();
+        SliderParameterConfig config = GameManager.Instance.GetParameterConfig();
+
+        if (config == null)
+        {
+            Debug.LogWarning("[LightHandlerManager] No parameter config found, returning 'Unknown'");
+            return "Unknown";
+        }
+
+        // 使用 modeIndex 获取配置（避免训练/正式模式冲突）
+        SliderParameterConfig.ModeConfig modeConfig = config.GetModeConfigByIndex(currentModeIndex);
+        if (modeConfig == null)
+        {
+            Debug.LogWarning($"[LightHandlerManager] No config found at modeIndex {currentModeIndex}");
+            return "Unknown";
+        }
+
+        // 确保 handler 索引在范围内
+        if (handlerIndex < 0 || handlerIndex >= modeConfig.parameterGroups.Count)
+        {
+            Debug.LogWarning($"[LightHandlerManager] Handler index {handlerIndex} out of range");
+            return "Unknown";
+        }
+
+        // 获取对应的参数组
+        SliderParameterConfig.ParameterGroup paramGroup = modeConfig.parameterGroups[handlerIndex];
+
+        if (paramGroup.parameters.Count < 2)
+        {
+            Debug.LogWarning($"[LightHandlerManager] Parameter group {handlerIndex} has less than 2 parameters");
+            return "Unknown";
+        }
+
+        // 返回第二个参数的类型（索引 1）
+        SliderParameterConfig.ParameterSettings param2 = paramGroup.parameters[1];
+        return param2.parameterType.ToString();
     }
 
     /// <summary>

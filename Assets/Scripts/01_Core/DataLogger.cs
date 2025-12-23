@@ -49,6 +49,7 @@ public class DataLogger : MonoBehaviour
     private bool isRecording = false;
     private int currentHandlerIndex = -1;
     private string currentMode = "";
+    private string currentSecondSliderType = ""; // 第二个 slider 的类型（用于文件命名）
     private DateTime recordingStartTime;
 
     // Slider 切换追踪
@@ -119,10 +120,10 @@ public class DataLogger : MonoBehaviour
     /// <summary>
     /// Panel 创建事件处理
     /// </summary>
-    private void OnPanelCreatedHandler(int handlerIndex, string mode)
+    private void OnPanelCreatedHandler(int handlerIndex, string mode, string secondSliderType)
     {
         // 直接开始记录（现在很快，因为使用了时间缓存）
-        StartRecording(handlerIndex, mode);
+        StartRecording(handlerIndex, mode, secondSliderType);
     }
 
     /// <summary>
@@ -157,7 +158,8 @@ public class DataLogger : MonoBehaviour
     /// </summary>
     /// <param name="handlerIndex">Handler 序号</param>
     /// <param name="mode">当前输入模式</param>
-    private void StartRecording(int handlerIndex, string mode)
+    /// <param name="secondSliderType">第二个 Slider 的参数类型（用于文件命名）</param>
+    private void StartRecording(int handlerIndex, string mode, string secondSliderType)
     {
         // 检查当前是否处于训练阶段，如果是则不记录数据
         if (GameManager.Instance != null && GameManager.Instance.IsInTrainingPhase())
@@ -173,6 +175,7 @@ public class DataLogger : MonoBehaviour
         isRecording = true;
         currentHandlerIndex = handlerIndex;
         currentMode = mode;
+        currentSecondSliderType = secondSliderType;
 
         // 使用缓存机制获取当前时间（避免 DateTime.Now 在 Android 上很慢）
         recordingStartTime = GetCachedDateTime();
@@ -181,7 +184,7 @@ public class DataLogger : MonoBehaviour
         lastAdjustedSliderType = "";
         lastSwitchTime = recordingStartTime;
 
-        Debug.Log($"[DataLogger] Started recording: HandlerIndex={handlerIndex}, Mode={mode}");
+        Debug.Log($"[DataLogger] Started recording: HandlerIndex={handlerIndex}, Mode={mode}, SecondSliderType={secondSliderType}");
     }
 
     // 缓存的基准时间（游戏启动时的时间）
@@ -298,9 +301,16 @@ public class DataLogger : MonoBehaviour
 
         try
         {
-            // 生成文件名：格式为 MM_dd_HHmmss_mode_x
+            // 生成文件名：格式为 MM_dd_HHmmss_C{x}_T{y}_{handlerIndex}
             string timestamp = recordingStartTime.ToString("MM_dd_HHmmss");
-            string fileName = $"{timestamp}_{currentMode}_{currentHandlerIndex}";
+
+            // 将模式映射为 C1/C2/C3
+            string modeCode = GetModeCode(currentMode);
+
+            // 将第二个 slider 类型映射为 T1/T2/T3
+            string taskCode = GetTaskCode(currentSecondSliderType);
+
+            string fileName = $"{timestamp}_{modeCode}_{taskCode}_{currentHandlerIndex}";
 
             // 在 PICO 4 上，这个路径会指向：
             // /storage/emulated/0/Android/data/<你的包名>/files/
@@ -370,6 +380,38 @@ public class DataLogger : MonoBehaviour
         {
             Debug.LogError($"[DataLogger] Error saving CSV file: {e.Message}");
         }
+    }
+
+    /// <summary>
+    /// 将交互模式映射为文件名代码
+    /// </summary>
+    /// <param name="mode">交互模式字符串</param>
+    /// <returns>C1/C2/C3 代码</returns>
+    private string GetModeCode(string mode)
+    {
+        return mode switch
+        {
+            "GestureInput" => "C1",
+            "ControllerInput" => "C2",
+            "DynamicBindingInput" => "C3",
+            _ => "C0" // 未知模式，使用 C0
+        };
+    }
+
+    /// <summary>
+    /// 将第二个 slider 类型映射为任务代码
+    /// </summary>
+    /// <param name="sliderType">Slider 参数类型字符串</param>
+    /// <returns>T1/T2/T3 代码</returns>
+    private string GetTaskCode(string sliderType)
+    {
+        return sliderType switch
+        {
+            "OutterAngle" => "T1",
+            "InnerAngle" => "T2",
+            "ShadowStrength" => "T3",
+            _ => "T0" // 未知类型，使用 T0
+        };
     }
 
 }

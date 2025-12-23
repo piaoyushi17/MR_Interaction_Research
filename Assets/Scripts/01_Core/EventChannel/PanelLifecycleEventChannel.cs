@@ -8,9 +8,9 @@ using UnityEngine.Events;
 public class PanelLifecycleEventChannel : ScriptableObject
 {
     /// <summary>
-    /// Panel 创建事件 (handlerIndex, mode)
+    /// Panel 创建事件 (handlerIndex, mode, secondSliderType)
     /// </summary>
-    public UnityAction<int, string> OnPanelCreated;
+    public UnityAction<int, string, string> OnPanelCreated;
 
     /// <summary>
     /// Panel 销毁事件
@@ -22,10 +22,11 @@ public class PanelLifecycleEventChannel : ScriptableObject
     /// </summary>
     /// <param name="handlerIndex">Handler 序号</param>
     /// <param name="mode">当前交互模式</param>
-    public void BroadcastPanelCreated(int handlerIndex, string mode)
+    /// <param name="secondSliderType">第二个 Slider 的参数类型（用于文件命名）</param>
+    public void BroadcastPanelCreated(int handlerIndex, string mode, string secondSliderType)
     {
-        OnPanelCreated?.Invoke(handlerIndex, mode);
-        Debug.Log($"[PanelLifecycleEventChannel] Panel created: HandlerIndex={handlerIndex}, Mode={mode}");
+        OnPanelCreated?.Invoke(handlerIndex, mode, secondSliderType);
+        Debug.Log($"[PanelLifecycleEventChannel] Panel created: HandlerIndex={handlerIndex}, Mode={mode}, SecondSliderType={secondSliderType}");
     }
 
     /// <summary>
