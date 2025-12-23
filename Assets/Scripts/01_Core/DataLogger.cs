@@ -308,7 +308,40 @@ public class DataLogger : MonoBehaviour
             string filePath = Path.Combine(folderPath, fileName + ".csv");
 
             Debug.Log($"[DataLogger] Attempting to save CSV file: {filePath}");
-            Debug.Log($"[DataLogger] Total data entries: {dataCache.Count}");
+            Debug.Log($"[DataLogger] Total data entries before final snapshot: {dataCache.Count}");
+
+            // 在写入CSV之前，添加最终状态快照（如果有数据的话）
+            if (dataCache.Count > 0)
+            {
+                // 获取当前时间和最终的 panel 持续时长
+                DateTime finalTime = GetCachedDateTime();
+                float finalPanelDuration = (float)(finalTime - recordingStartTime).TotalSeconds;
+
+                // 获取最后一次记录的数据作为参考
+                SliderDataEntry lastEntry = dataCache[dataCache.Count - 1];
+
+                // 创建最终状态快照
+                SliderDataEntry finalSnapshot = new SliderDataEntry
+                {
+                    absoluteTimestamp = finalTime.ToString("yyyy-MM-dd HH:mm:ss.fff"),
+                    panelDuration = finalPanelDuration,
+                    frameNumber = Time.frameCount,  // 当前帧号
+                    sliderValue = lastEntry.sliderValue,  // 沿用最后的slider值
+                    sliderType = lastEntry.sliderType,    // 沿用最后的slider类型
+                    lastSliderType = lastEntry.sliderType, // 没有切换
+                    isSwitchEvent = false,  // 标记为非切换事件
+                    timeSinceLastSwitch = (float)(finalTime - lastSwitchTime).TotalSeconds,
+                    inputMode = currentMode,
+                    handlerIndex = currentHandlerIndex,
+                    optimalValue = lastEntry.optimalValue,
+                    rangeValue = lastEntry.rangeValue,
+                    isInRange = lastEntry.isInRange
+                };
+
+                dataCache.Add(finalSnapshot);
+
+                Debug.Log($"[DataLogger] Added final state snapshot: PanelDuration={finalPanelDuration:F3}s, Total entries now: {dataCache.Count}");
+            }
 
             // 创建文件并写入数据
             using (StreamWriter writer = new StreamWriter(filePath, false))
