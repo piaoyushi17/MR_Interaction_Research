@@ -668,6 +668,44 @@ public class LightHandlerManager : MonoBehaviour
     }
 
     /// <summary>
+    /// 验证当前 panel 中所有 slider 的值是否都大于指定的最小值
+    /// </summary>
+    /// <param name="minValue">最小值阈值（默认 0.1）</param>
+    /// <returns>如果所有 slider 都大于最小值返回 true，否则返回 false</returns>
+    public bool AreAllSlidersAboveMinimum(float minValue = 0.1f)
+    {
+        // 如果当前没有 panel，说明是第一次创建，不需要验证，返回 true
+        if (sliderPanelInstance == null)
+        {
+            Debug.Log("[LightHandlerManager] No active panel (first creation), skipping validation");
+            return true;
+        }
+
+        // 获取 panel 上的所有 Slider 组件
+        UnityEngine.UI.Slider[] sliders = sliderPanelInstance.GetComponentsInChildren<UnityEngine.UI.Slider>();
+
+        if (sliders.Length == 0)
+        {
+            Debug.LogWarning("[LightHandlerManager] No sliders found in current panel");
+            return true; // 没有 slider 就不需要验证，返回 true
+        }
+
+        // 检查每个 slider 的值
+        for (int i = 0; i < sliders.Length; i++)
+        {
+            float sliderValue = sliders[i].value;
+            if (sliderValue <= minValue)
+            {
+                Debug.LogWarning($"[LightHandlerManager] Slider {i} value ({sliderValue:F3}) is not above minimum ({minValue:F3})");
+                return false;
+            }
+        }
+
+        Debug.Log($"[LightHandlerManager] All {sliders.Length} sliders are above minimum value ({minValue:F3})");
+        return true;
+    }
+
+    /// <summary>
     /// 检查某个 handler 是否已吸附
     /// </summary>
     public bool IsHandlerSnapped(LightHandlerSnapToAnchor handler)

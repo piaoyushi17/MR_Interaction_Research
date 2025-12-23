@@ -6,14 +6,18 @@ public class Write_Data : MonoBehaviour
     {
         Debug.Log("Write_Data Button Clicked!");
 
-        // 播放写入数据音效
-        AudioManager.Instance.PlayWriteData();
-
         // 查找 LightHandlerManager
         LightHandlerManager manager = FindFirstObjectByType<LightHandlerManager>();
         if (manager == null)
         {
             Debug.LogError("[Write_Data] LightHandlerManager not found! Cannot save data. Please check scene setup.");
+            return;
+        }
+
+        // 验证当前 panel 的 slider 值是否都大于 0.1
+        if (!manager.AreAllSlidersAboveMinimum(0.1f))
+        {
+            Debug.LogWarning("[Write_Data] Cannot save data: One or more slider values are below 0.1. Please adjust the sliders first.");
             return;
         }
 
@@ -25,6 +29,9 @@ public class Write_Data : MonoBehaviour
             Debug.LogWarning($"[Write_Data] Cannot save data yet! Only {snappedCount}/3 panels created. Please complete all 3 panels first.");
             return;
         }
+
+        // 所有验证通过后，播放写入数据音效
+        AudioManager.Instance.PlayWriteData();
 
         // 只有在第三个面板时才允许保存数据
         Debug.Log("[Write_Data] All 3 panels completed. Saving data...");

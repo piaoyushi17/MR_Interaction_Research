@@ -19,6 +19,13 @@ public class Create_Light_Handler : MonoBehaviour
             return;
         }
 
+        // 验证当前 panel 的 slider 值是否都大于 0.1
+        if (!manager.AreAllSlidersAboveMinimum(0.1f))
+        {
+            Debug.LogWarning("[Create_Light_Handler] Cannot create handler: One or more slider values are below 0.1. Please adjust the sliders first.");
+            return;
+        }
+
         // 在创建新handler之前，先销毁旧panel并保存数据
         manager.DestroyCurrentPanelAndSaveData();
 
