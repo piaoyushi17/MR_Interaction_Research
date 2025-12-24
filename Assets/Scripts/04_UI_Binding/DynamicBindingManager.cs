@@ -103,6 +103,13 @@ public class DynamicBindingManager : MonoBehaviour
     [SerializeField] private float returnThreshold = 5f;
     [Tooltip("倾斜方向判断的死区（避免中心抖动）")]
     [SerializeField] private float directionDeadzone = 0.2f;
+    [Tooltip("回正后的冷却时长（秒）。在冷却期间，不能再次进入选择模式，也不能调节数值")]
+    [SerializeField] private float returnCooldownDuration = 0.3f;
+
+    // === 防抖优化变量 ===
+    private int lockedSliderIndex = -1;  // 记录首次选择的 slider 索引（-1 表示未锁定，0 表示左，1 表示右）
+    private float cooldownEndTime = 0f;  // 冷却结束时间（使用 Time.time）
+    private bool isInCooldown => Time.time < cooldownEndTime;  // 是否在冷却期
 
     [Header("Debug Visualization")]
     [Tooltip("是否显示 tracker 的 XYZ 轴线（用于调试）")]
@@ -366,6 +373,10 @@ public class DynamicBindingManager : MonoBehaviour
         // 重置状态机
         currentTiltState = TiltState.Adjusting;
 
+        // 重置防抖优化状态
+        lockedSliderIndex = -1;
+        cooldownEndTime = 0f;
+
         // 清除 slider 引用
         sliderBg0 = null;
         sliderBg1 = null;
@@ -423,7 +434,8 @@ public class DynamicBindingManager : MonoBehaviour
 
         // 根据水平旋转调节 slider 值
         // 无论顶面还是侧面安装，都只有在 Adjusting 状态下才能调节
-        if (currentTiltState == TiltState.Adjusting)
+        // 【优化】在冷却期间也不能调节数值
+        if (currentTiltState == TiltState.Adjusting && !isInCooldown)
         {
             // 计算角度变化（用于调节 slider 值）
             float deltaYAngle = Mathf.DeltaAngle(previousYAngle, currentYAngle);
@@ -465,7 +477,7 @@ public class DynamicBindingManager : MonoBehaviour
         }
         else
         {
-            // Selecting 状态下，slider调节被阻止
+            // Selecting 状态下，或冷却期间，slider 调节被阻止
         }
 
         previousYAngle = currentYAngle;
@@ -952,6 +964,12 @@ public class DynamicBindingManager : MonoBehaviour
     /// </summary>
     private void HandleTiltStateMachine(Quaternion rotation)
     {
+        // 冷却期检测：如果在冷却期内，不进行任何状态机处理
+        if (isInCooldown)
+        {
+            return;
+        }
+
         // 如果没有找到两个 slider 对象或 tracker，不进行处理
         if (sliderBg0 == null || sliderBg1 == null || boundTrackerTransform == null || mainCamera == null)
         {
@@ -1010,18 +1028,20 @@ public class DynamicBindingManager : MonoBehaviour
                 // 播放状态变化音效
                 AudioManager.Instance.PlayTiltStateChange();
 
-                // 判断选择哪个 slider
+                // 判断选择哪个 slider，并锁定方向
                 string directionDebug = tiltDirection < 0 ? "Left" : "Right";
                 if (tiltDirection < 0)
                 {
+                    lockedSliderIndex = 0;  // 锁定为左倾
                     SelectSlider(0); // 向左倾斜
                 }
                 else
                 {
+                    lockedSliderIndex = 1;  // 锁定为右倾
                     SelectSlider(1); // 向右倾斜
                 }
 
-                Debug.Log($"[DynamicBindingManager] *** Entered Selecting state *** (tilt angle: {tiltAngle:F1}°, direction: {directionDebug}) - Position & Rotation follow DISABLED");
+                Debug.Log($"[DynamicBindingManager] *** Entered Selecting state *** (tilt angle: {tiltAngle:F1}°, direction: {directionDebug}, locked slider: {lockedSliderIndex}) - Position & Rotation follow DISABLED");
             }
         }
         else if (currentTiltState == TiltState.Selecting)
@@ -1034,6 +1054,12 @@ public class DynamicBindingManager : MonoBehaviour
                 // 播放状态变化音效
                 AudioManager.Instance.PlayTiltStateChange();
 
+                // 重置方向锁定
+                lockedSliderIndex = -1;
+
+                // 启动冷却计时器
+                cooldownEndTime = Time.time + returnCooldownDuration;
+
                 // 重要：重置 previousYAngle，防止倾斜时的旋转导致数值跳变
                 // 根据安装模式使用不同的角度计算方法
                 if (mountedOnTop)
@@ -1045,20 +1071,21 @@ public class DynamicBindingManager : MonoBehaviour
                     previousYAngle = rotation.eulerAngles.y;
                 }
 
-                Debug.Log($"[DynamicBindingManager] *** Returned to Adjusting state *** (Mode: {(mountedOnTop ? "Top" : "Side")}) - Position & Rotation follow ENABLED. Active slider: {(sliderBg0.activeSelf ? "bg0" : "bg1")}");
+                Debug.Log($"[DynamicBindingManager] *** Returned to Adjusting state *** (Mode: {(mountedOnTop ? "Top" : "Side")}) - Position & Rotation follow ENABLED. Active slider: {(sliderBg0.activeSelf ? "bg0" : "bg1")}. Cooldown: {returnCooldownDuration}s");
             }
             else
             {
                 // 持续更新选择方向（用户可能一直歪着杯子从左甩到右）
-                // 只有当跨过中心一定程度才切换，防止中心抖动
-                if (tiltDirection < -directionDeadzone)
+                // 【优化】只允许切换到首次锁定的方向，防止回正时抖动导致的闪动
+                if (tiltDirection < -directionDeadzone && lockedSliderIndex == 0)
                 {
-                    SelectSlider(0); // 向左倾斜
+                    SelectSlider(0); // 向左倾斜，且锁定方向为左
                 }
-                else if (tiltDirection > directionDeadzone)
+                else if (tiltDirection > directionDeadzone && lockedSliderIndex == 1)
                 {
-                    SelectSlider(1); // 向右倾斜
+                    SelectSlider(1); // 向右倾斜，且锁定方向为右
                 }
+                // 如果方向与锁定方向不一致，不进行切换，防止回正时的抖动
             }
         }
 
