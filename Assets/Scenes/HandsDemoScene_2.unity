@@ -3494,7 +3494,7 @@ MonoBehaviour:
   rotationChangeThreshold: 10
   rotationSmoothSpeed: 5
   horizontalRotationOnly: 0
-  adjustmentSafeZone: 1
+  adjustmentSafeZone: 2
   tiltThreshold: 3
   returnThreshold: 3
   directionDeadzone: 0.15
