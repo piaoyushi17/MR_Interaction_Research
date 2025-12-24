@@ -3494,9 +3494,11 @@ MonoBehaviour:
   rotationChangeThreshold: 10
   rotationSmoothSpeed: 5
   horizontalRotationOnly: 0
-  tiltThreshold: 5
-  returnThreshold: 5
-  directionDeadzone: 0.2
+  adjustmentSafeZone: 1
+  tiltThreshold: 3
+  returnThreshold: 3
+  directionDeadzone: 0.15
+  returnCooldownDuration: 0.3
   showDebugAxes: 0
   debugAxisLength: 0.2
   debugAxisWidth: 0.005
@@ -9428,10 +9430,10 @@ MonoBehaviour:
   - parameters:
     - parameterType: 0
       optimalValue: 0.66
-      rangeValue: 0.1
+      rangeValue: 0.05
     - parameterType: 1
       optimalValue: 0.81
-      rangeValue: 0.1
+      rangeValue: 0.05
     - parameterType: 2
       optimalValue: 0.265
       rangeValue: 0
@@ -9441,10 +9443,10 @@ MonoBehaviour:
   - parameters:
     - parameterType: 0
       optimalValue: 0.4
-      rangeValue: 0.1
+      rangeValue: 0.05
     - parameterType: 2
       optimalValue: 0.783
-      rangeValue: 0.1
+      rangeValue: 0.05
     - parameterType: 1
       optimalValue: 0.892
       rangeValue: 0
@@ -9454,10 +9456,10 @@ MonoBehaviour:
   - parameters:
     - parameterType: 0
       optimalValue: 0.533
-      rangeValue: 0.1
+      rangeValue: 0.05
     - parameterType: 3
       optimalValue: 0.7
-      rangeValue: 0.1
+      rangeValue: 0.05
     - parameterType: 1
       optimalValue: 0.75
       rangeValue: 0
@@ -9468,10 +9470,10 @@ MonoBehaviour:
   - parameters:
     - parameterType: 0
       optimalValue: 0.66
-      rangeValue: 0.05
+      rangeValue: 0.025
     - parameterType: 1
       optimalValue: 0.81
-      rangeValue: 0.05
+      rangeValue: 0.025
     - parameterType: 2
       optimalValue: 0.265
       rangeValue: 0
@@ -9481,10 +9483,10 @@ MonoBehaviour:
   - parameters:
     - parameterType: 0
       optimalValue: 0.4
-      rangeValue: 0.05
+      rangeValue: 0.025
     - parameterType: 2
       optimalValue: 0.783
-      rangeValue: 0.05
+      rangeValue: 0.025
     - parameterType: 1
       optimalValue: 0.892
       rangeValue: 0
@@ -9494,10 +9496,10 @@ MonoBehaviour:
   - parameters:
     - parameterType: 0
       optimalValue: 0.533
-      rangeValue: 0.05
+      rangeValue: 0.025
     - parameterType: 3
       optimalValue: 0.7
-      rangeValue: 0.05
+      rangeValue: 0.025
     - parameterType: 1
       optimalValue: 0.75
       rangeValue: 0

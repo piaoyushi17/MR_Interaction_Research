@@ -97,6 +97,8 @@ public class DynamicBindingManager : MonoBehaviour
     private TiltState currentTiltState = TiltState.Adjusting;
 
     [Header("Tilt Selection Settings")]
+    [Tooltip("调节安全区：只有倾斜角度小于此值时才允许调节 slider（度）")]
+    [SerializeField] private float adjustmentSafeZone = 2f;
     [Tooltip("进入选择模式的倾斜角度阈值（度）")]
     [SerializeField] private float tiltThreshold = 15f;
     [Tooltip("回到调节模式的回正角度阈值（度）")]
@@ -425,6 +427,9 @@ public class DynamicBindingManager : MonoBehaviour
             return;
         }
 
+        // 计算当前倾斜角度（用于判断是否允许调节）
+        float currentTiltAngle = CalculateCurrentTiltAngle();
+
         // 根据 tracker 的倾斜处理状态机（只在 DynamicBindingInput 模式下）
         if (GameManager.Instance != null &&
             GameManager.Instance.GetCurrentMode() == SliderParameterConfig.InteractionMode.DynamicBindingInput)
@@ -434,8 +439,10 @@ public class DynamicBindingManager : MonoBehaviour
 
         // 根据水平旋转调节 slider 值
         // 无论顶面还是侧面安装，都只有在 Adjusting 状态下才能调节
-        // 【优化】在冷却期间也不能调节数值
-        if (currentTiltState == TiltState.Adjusting && !isInCooldown)
+        // 【优化1】在冷却期间也不能调节数值
+        // 【优化2】只有倾斜角度在安全区内（接近垂直）才允许调节，防止倾斜过程中的误触发
+        bool isInSafeZone = currentTiltAngle < adjustmentSafeZone;
+        if (currentTiltState == TiltState.Adjusting && !isInCooldown && isInSafeZone)
         {
             // 计算角度变化（用于调节 slider 值）
             float deltaYAngle = Mathf.DeltaAngle(previousYAngle, currentYAngle);
@@ -477,7 +484,10 @@ public class DynamicBindingManager : MonoBehaviour
         }
         else
         {
-            // Selecting 状态下，或冷却期间，slider 调节被阻止
+            // 以下情况阻止 slider 调节：
+            // 1. Selecting 状态（用户正在倾斜选择 slider）
+            // 2. 冷却期间（刚从 Selecting 返回）
+            // 3. 倾斜角度超出安全区（用户正在倾斜，防止误触发）
         }
 
         previousYAngle = currentYAngle;
@@ -1125,6 +1135,37 @@ public class DynamicBindingManager : MonoBehaviour
 
         // TODO: 可选 - 添加震动反馈
         // 例如：InputDevices.GetDeviceAtXRNode(XRNode.RightHand).SendHapticImpulse(0, 0.1f, 0.1f);
+    }
+
+    /// <summary>
+    /// 计算当前 tracker 的倾斜角度（相对于垂直方向）
+    /// </summary>
+    /// <returns>倾斜角度（度），0° 表示完全垂直，90° 表示完全水平</returns>
+    private float CalculateCurrentTiltAngle()
+    {
+        if (boundTrackerTransform == null)
+            return 0f;
+
+        // 使用 boundTrackerTransform.rotation 而不是传入的 rotation
+        // 因为 boundTrackerTransform.rotation 已经包含了 ObjectTrackerManager 中设置的 rotation offset
+        Quaternion actualRotation = boundTrackerTransform.rotation;
+
+        // 根据安装模式选择不同的轴来计算倾斜
+        Vector3 trackerAxis;
+        if (mountedOnTop)
+        {
+            // 顶面安装：tracker prefab 的 Y 轴垂直向上（因为设置了 x=90 的 offset）
+            trackerAxis = actualRotation * Vector3.up;
+        }
+        else
+        {
+            // 侧面安装：tracker 的 Y 轴指向水杯上方
+            trackerAxis = actualRotation * Vector3.up;
+        }
+
+        // 计算倾斜角度（绝对值）
+        float tiltAngle = Vector3.Angle(Vector3.up, trackerAxis);
+        return tiltAngle;
     }
 
     /// <summary>
