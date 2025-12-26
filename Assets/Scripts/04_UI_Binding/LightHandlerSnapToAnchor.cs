@@ -39,6 +39,9 @@ public class LightHandlerSnapToAnchor : MonoBehaviour
     private Vector3 initialPosition;
     private Quaternion initialRotation;
 
+    // 防止重复吸附的状态锁
+    private bool hasSnapped = false;
+
     void Awake()
     {
         grabInteractable = GetComponent<XRGrabInteractable>();
@@ -70,6 +73,13 @@ public class LightHandlerSnapToAnchor : MonoBehaviour
     /// </summary>
     private void OnRelease(SelectExitEventArgs args)
     {
+        // 防护：如果已经吸附过，直接返回
+        if (hasSnapped)
+        {
+            Debug.LogWarning($"[LightHandlerSnapToAnchor] {gameObject.name} already snapped, ignoring duplicate release");
+            return;
+        }
+
         // 停止之前的吸附动画
         if (snapCoroutine != null)
         {
@@ -79,6 +89,10 @@ public class LightHandlerSnapToAnchor : MonoBehaviour
         // 如果在锚点区域内释放
         if (isTouchingAnchor && anchorTransform != null)
         {
+            // 立即设置标志，防止协程期间的重复触发
+            hasSnapped = true;
+            Debug.Log($"[LightHandlerSnapToAnchor] {gameObject.name} starting snap, locked to prevent duplicates");
+
             // 开始吸附动画
             snapCoroutine = StartCoroutine(SnapToAnchor());
         }

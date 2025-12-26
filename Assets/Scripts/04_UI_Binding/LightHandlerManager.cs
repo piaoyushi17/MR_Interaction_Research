@@ -235,6 +235,13 @@ public class LightHandlerManager : MonoBehaviour
     /// </summary>
     private void OnHandlerSnapped(LightHandlerSnapToAnchor handler)
     {
+        // 防护：如果这个handler已经在集合中，说明已经处理过了（防止重复实例化panel）
+        if (snappedHandlers.Contains(handler))
+        {
+            Debug.LogWarning($"[LightHandlerManager] Handler {handler.name} already snapped, ignoring duplicate event");
+            return;
+        }
+
         // 添加到已吸附集合
         snappedHandlers.Add(handler);
 
